@@ -1,0 +1,87 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <a href="/learning" class="small text-muted d-inline-block mb-2"><i class="bi bi-arrow-left me-1"></i>My Learning</a>
+        <h1 class="h3 mb-1">Mock tests</h1>
+        <p class="text-muted mb-0">Timed papers with the real marking scheme and a full breakdown afterwards.</p>
+      </div>
+      <span class="badge badge-slate-soft"><%= tests.length %> test<%= tests.length === 1 ? '' : 's' %> available</span>
+    </div>
+
+    <% if (tests.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-stopwatch"></i></span>
+        <h2 class="h5 mt-3">No mock tests published yet</h2>
+        <p class="text-muted mb-0">Subject and exam-level papers appear here once they are seeded.</p>
+      </div>
+    <% } else { %>
+      <div class="row g-3">
+        <% tests.forEach(function (test) { %>
+          <div class="col-md-6">
+            <div class="panel h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <span class="eyebrow"><%= test.test_type === 'exam' ? 'Exam level' : 'Subject level' %></span>
+                  <h2 class="h6 mt-1 mb-1"><%= test.title %></h2>
+                  <p class="small text-muted mb-0">
+                    <%= test.subject_name || 'All subjects' %> &middot; <%= test.question_count %> questions
+                  </p>
+                </div>
+                <span class="badge <%= test.test_type === 'exam' ? 'badge-primary-soft' : 'badge-slate-soft' %>">
+                  <%= test.duration_minutes %> min
+                </span>
+              </div>
+
+              <p class="small text-muted mt-2 mb-2"><%= test.description %></p>
+
+              <ul class="note-facts">
+                <li><span>Marking</span><strong>+<%= test.positive_marks %> / -<%= test.negative_marks %></strong></li>
+                <li><span>Difficulty</span><strong class="text-capitalize"><%= test.difficulty %></strong></li>
+                <li><span>Your best</span><strong><%= test.best_score === null ? 'Not attempted' : test.best_score %></strong></li>
+                <li><span>Attempts</span><strong><%= test.attempt_count %></strong></li>
+              </ul>
+
+              <div class="mt-auto pt-3">
+                <form method="post" action="/learning/mock-tests/<%= test.id %>/start">
+                  <%- include('../partials/csrf-field') %>
+                  <button class="btn <%= test.open_attempt_id ? 'btn-outline-secondary' : 'btn-primary' %> w-100" type="submit">
+                    <i class="bi bi-stopwatch me-1"></i>
+                    <%= test.open_attempt_id ? 'Resume test' : (test.attempt_count ? 'Retake test' : 'Start test') %>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <% if (recent.length) { %>
+      <h2 class="h6 mt-5 mb-2">Recent results</h2>
+      <div class="panel">
+        <ul class="result-list">
+          <% recent.forEach(function (row) { %>
+            <li>
+              <div>
+                <span class="d-block small fw-semibold"><%= row.title %></span>
+                <span class="small text-muted">
+                  <%= row.correct_count %> correct &middot; <%= row.wrong_count %> wrong &middot;
+                  <%= row.accuracy %>% accuracy<% if (row.auto_submitted) { %> &middot; auto-submitted<% } %>
+                </span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge badge-primary-soft"><%= row.score %> / <%= row.total_marks %></span>
+                <a class="btn btn-sm btn-outline-secondary" href="/learning/mock-tests/attempt/<%= row.id %>/results">Review</a>
+              </div>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

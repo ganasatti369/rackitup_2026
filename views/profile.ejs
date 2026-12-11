@@ -1,0 +1,95 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="profile-head">
+      <span class="avatar-lg"><%= user.full_name.charAt(0).toUpperCase() %></span>
+      <div>
+        <h1 class="h4 mb-1"><%= user.full_name %></h1>
+        <p class="text-muted mb-0"><%= user.email %> &middot; <%= user.mobile %></p>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-lg-7">
+        <div class="panel">
+          <h2 class="h6 mb-3">Preparation</h2>
+          <ul class="note-facts">
+            <li><span>Exam</span><strong><%= context.exam ? context.exam.name : 'Not selected' %></strong></li>
+            <li><span>Branch</span><strong><%= context.branch ? context.branch.name : 'General' %></strong></li>
+            <li><span>Education</span><strong><%= prefs.education_category || '-' %></strong></li>
+            <li><span>Level</span><strong class="text-capitalize"><%= prefs.current_level || '-' %></strong></li>
+            <li><span>Daily hours</span><strong><%= prefs.daily_study_hours || '-' %></strong></li>
+            <li><span>Target date</span><strong><%= prefs.target_date || '-' %></strong></li>
+            <li><span>Language</span><strong><%= languageName %></strong></li>
+          </ul>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="/roadmap" class="btn btn-sm btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Roadmap</a>
+            <form method="post" action="/onboarding/restart">
+              <%- include('partials/csrf-field') %>
+              <button class="btn btn-sm btn-outline-secondary" type="submit">
+                <i class="bi bi-arrow-repeat me-1"></i>Change exam or plan
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <h2 class="h6 mb-3">Progress</h2>
+          <ul class="note-facts">
+            <li><span>Roadmap</span><strong><%= plan ? plan.progress_percent + '%' : '-' %></strong></li>
+            <li><span>Lessons</span><strong><%= lessons.completed %>/<%= lessons.total %></strong></li>
+            <li><span>Practice accuracy</span><strong><%= practice.total ? practice.accuracy + '%' : '-' %></strong></li>
+            <li><span>Mock tests</span><strong><%= mocks.attempts %><% if (mocks.attempts) { %> &middot; <%= mocks.averageAccuracy %>%<% } %></strong></li>
+            <li><span>Packages active</span><strong><%= packages.length %></strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h6 mt-4 mb-2">Subject packages</h2>
+    <% if (packages.length === 0) { %>
+      <p class="small text-muted">
+        No active packages. Full long notes unlock with a ₹100 subject package from the notes page.
+      </p>
+    <% } else { %>
+      <div class="panel">
+        <ul class="result-list">
+          <% packages.forEach(function (pkg) { %>
+            <li>
+              <div>
+                <span class="d-block small fw-semibold"><%= pkg.package_name %></span>
+                <span class="small text-muted"><%= pkg.subject_name %> &middot; valid until <%= pkg.prettyExpiry %></span>
+              </div>
+              <a class="btn btn-sm btn-outline-secondary" href="/learning/notes?subject=<%= pkg.subject_id %>">Open</a>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <% if (expiring.length) { %>
+      <div class="alert alert-warning app-alert mt-3" role="alert">
+        <i class="bi bi-hourglass-split me-1"></i>
+        <%= expiring.length %> package<%= expiring.length === 1 ? '' : 's' %> expiring within 7 days.
+      </div>
+    <% } %>
+
+    <div class="panel mt-3">
+      <h2 class="h6 mb-2">Session</h2>
+      <p class="small text-muted">
+        Signed in as <%= user.email %> since <%= user.created_at %> UTC.
+      </p>
+      <form method="post" action="/logout">
+        <%- include('partials/csrf-field') %>
+        <button class="btn btn-outline-secondary" type="submit">
+          <i class="bi bi-box-arrow-right me-1"></i>Sign out
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

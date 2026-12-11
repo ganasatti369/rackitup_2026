@@ -1,0 +1,110 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <span class="eyebrow">AI Mentor</span>
+        <h1 class="h3 mt-2 mb-1">Your next move, reasoned from your own data</h1>
+        <p class="text-muted mb-0">
+          <% if (context.exam) { %>
+            <%= context.exam.name %><% if (context.branch) { %> &middot; <%= context.branch.name %><% } %>
+          <% } else { %>
+            No exam selected yet
+          <% } %>
+        </p>
+      </div>
+      <span class="badge badge-primary-soft"><i class="bi bi-stars me-1"></i>Offline, rule-based</span>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="next-card h-100 d-flex flex-column">
+          <span class="next-label"><i class="bi bi-lightbulb me-1"></i>Focus right now</span>
+          <% if (insights.nextStep) { %>
+            <h2 class="h4 mt-2 mb-2"><%= insights.nextStep.title %></h2>
+            <p class="mb-0 text-white-50"><%= insights.nextStep.action %></p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <a href="<%= insights.nextStep.href %>" class="btn btn-light px-3">Start Learning</a>
+              <a href="/roadmap" class="btn btn-outline-light px-3">Roadmap</a>
+            </div>
+          <% } else { %>
+            <h2 class="h4 mt-2 mb-0">Nothing pending on the roadmap.</h2>
+            <p class="mb-0 text-white-50 mt-2">Mock tests and PYQs are the right next move.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <h2 class="h6 mb-3">Where you stand</h2>
+          <ul class="note-facts">
+            <li><span>Lessons</span><strong><%= insights.lessons.done %>/<%= insights.lessons.total %> (<%= insights.lessons.percent %>%)</strong></li>
+            <li><span>Practice</span><strong><%= insights.practice.correct %>/<%= insights.practice.total %> correct</strong></li>
+            <li><span>Mock accuracy</span><strong><%= insights.mocks.attempts ? insights.mocks.averageAccuracy + '%' : 'no attempts' %></strong></li>
+            <li><span>Days to target</span><strong><%= insights.daysLeft === null ? '-' : insights.daysLeft %></strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt-3">
+      <h2 class="h6 mb-3">Ask the mentor</h2>
+      <form method="post" action="/mentor/ask" class="row g-2 align-items-end">
+        <%- include('partials/csrf-field') %>
+        <div class="col-sm-8">
+          <label class="form-label" for="mentorQuestion">What do you want help with?</label>
+          <input class="form-control" id="mentorQuestion" name="question" maxlength="400"
+                 placeholder="e.g. what should I study next, or where am I weak?"
+                 value="<%= asked || '' %>">
+        </div>
+        <div class="col-sm-4 d-grid">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Ask</button>
+        </div>
+      </form>
+
+      <% if (reply) { %>
+        <div class="mentor-reply mt-3">
+          <div class="mentor-q"><span class="small text-muted">You asked:</span> <%= asked %></div>
+          <div class="mentor-a">
+            <span class="mentor-avatar"><i class="bi bi-stars"></i></span>
+            <p class="mb-0"><%= reply %></p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <h2 class="h6 mt-4 mb-2">Recommended next actions</h2>
+    <div class="row g-3">
+      <% insights.recommendations.forEach(function (item) { %>
+        <div class="col-md-6">
+          <div class="panel h-100 d-flex flex-column">
+            <span class="module-icon"><i class="bi <%= item.icon %>"></i></span>
+            <h3 class="h6 mt-2 mb-1"><%= item.title %></h3>
+            <p class="small text-muted mb-3"><%= item.body %></p>
+            <a href="<%= item.href %>" class="btn btn-sm btn-outline-secondary mt-auto align-self-start"><%= item.cta %></a>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+
+    <% if (insights.weakTopics.length) { %>
+      <h2 class="h6 mt-4 mb-2">Weak areas from your attempts</h2>
+      <div class="panel">
+        <ul class="result-list">
+          <% insights.weakTopics.forEach(function (topic) { %>
+            <li>
+              <div>
+                <span class="d-block small fw-semibold"><%= topic.topic_name %></span>
+                <span class="small text-muted"><%= topic.subject_name %> &middot; <%= topic.wrong %> wrong of <%= topic.attempts %> attempts</span>
+              </div>
+              <a class="btn btn-sm btn-outline-secondary" href="/learning/practice?topic=<%= topic.topic_id %>">Practise</a>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

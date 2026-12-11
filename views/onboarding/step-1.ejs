@@ -1,0 +1,59 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+        <%- include('../partials/wizard-progress', { step: step }) %>
+
+        <div class="wizard-card">
+          <span class="eyebrow">Step 1 of 5</span>
+          <h1 class="h4 mt-2 mb-1">Personalisation</h1>
+          <p class="text-muted">Two quick choices so we can address you properly and pitch the plan at the right level.</p>
+
+          <form method="post" action="/onboarding/step-1" novalidate>
+            <%- include('../partials/csrf-field') %>
+
+            <fieldset class="mt-4">
+              <legend class="form-legend">Preferred language</legend>
+              <div class="row g-2">
+                <%
+                  var languageLabels = { en: 'English', hi: '\u0939\u093f\u0928\u094d\u0926\u0940', ta: '\u0ba4\u0bae\u0bbf\u0bb4\u0bcd', te: '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41' };
+                %>
+                <% languages.forEach(function (code) { %>
+                  <div class="col-6 col-sm-3">
+                    <input type="radio" class="btn-check" name="language" id="lang-<%= code %>"
+                           value="<%= code %>" <%= old.language === code ? 'checked' : '' %> required>
+                    <label class="choice-tile" for="lang-<%= code %>"><%= languageLabels[code] || code %></label>
+                  </div>
+                <% }); %>
+              </div>
+              <% if (errors.language) { %><div class="text-danger small mt-2"><%= errors.language.msg %></div><% } %>
+            </fieldset>
+
+            <fieldset class="mt-4">
+              <legend class="form-legend">Education category</legend>
+              <div class="row g-2">
+                <% educationCategories.forEach(function (category, index) { %>
+                  <div class="col-12 col-sm-4">
+                    <input type="radio" class="btn-check" name="educationCategory" id="edu-<%= index %>"
+                           value="<%= category %>" <%= old.educationCategory === category ? 'checked' : '' %> required>
+                    <label class="choice-tile" for="edu-<%= index %>"><%= category %></label>
+                  </div>
+                <% }); %>
+              </div>
+              <% if (errors.educationCategory) { %><div class="text-danger small mt-2"><%= errors.educationCategory.msg %></div><% } %>
+            </fieldset>
+
+            <div class="wizard-actions">
+              <a href="/" class="btn btn-link text-muted px-0">Cancel</a>
+              <button type="submit" class="btn btn-primary px-4">Save &amp; continue</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

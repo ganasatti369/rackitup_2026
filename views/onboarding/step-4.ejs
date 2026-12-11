@@ -1,0 +1,136 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <%- include('../partials/wizard-progress', { step: step }) %>
+
+        <div class="wizard-card">
+          <span class="eyebrow">Step 4 of 5</span>
+          <h1 class="h4 mt-2 mb-1">Generate your roadmap</h1>
+          <p class="text-muted mb-0">
+            For <strong><%= primary.exam_name %></strong>
+            <% if (primary.branch_code && primary.branch_code !== 'GEN') { %>
+              &middot; <%= primary.branch_code %> (<%= primary.branch_name %>)
+            <% } %>.
+            Three inputs decide the order and the pace.
+          </p>
+
+          <form method="post" action="/onboarding/step-4" class="mt-4" novalidate>
+            <%- include('../partials/csrf-field') %>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="currentLevel" class="form-label">Current level</label>
+                <select class="form-select <%= errors.currentLevel ? 'is-invalid' : '' %>"
+                        id="currentLevel" name="currentLevel" required>
+                  <% levels.forEach(function (level) { %>
+                    <option value="<%= level %>" <%= old.currentLevel === level ? 'selected' : '' %>>
+                      <%= level.charAt(0).toUpperCase() + level.slice(1) %>
+                    </option>
+                  <% }); %>
+                </select>
+                <% if (errors.currentLevel) { %><div class="invalid-feedback"><%= errors.currentLevel.msg %></div><% } %>
+              </div>
+
+              <div class="col-md-4">
+                <label for="dailyStudyHours" class="form-label">Daily study hours</label>
+                <input type="number" class="form-control <%= errors.dailyStudyHours ? 'is-invalid' : '' %>"
+                       id="dailyStudyHours" name="dailyStudyHours" min="1" max="12" step="0.5"
+                       value="<%= old.dailyStudyHours %>" required>
+                <% if (errors.dailyStudyHours) { %><div class="invalid-feedback"><%= errors.dailyStudyHours.msg %></div><% } %>
+                <div class="form-text">Between 1 and 12 hours a day.</div>
+              </div>
+
+              <div class="col-md-4">
+                <label for="targetDate" class="form-label">Target date</label>
+                <input type="date" class="form-control <%= errors.targetDate ? 'is-invalid' : '' %>"
+                       id="targetDate" name="targetDate" min="<%= minTargetDate %>"
+                       value="<%= old.targetDate %>" required>
+                <% if (errors.targetDate) { %><div class="invalid-feedback"><%= errors.targetDate.msg %></div><% } %>
+                <div class="form-text">The exam date you are working towards.</div>
+              </div>
+            </div>
+
+            <div class="wizard-actions">
+              <a href="/onboarding/step-3" class="btn btn-link text-muted px-0">Back</a>
+              <button type="submit" class="btn btn-primary px-4">
+                <%= preview ? 'Regenerate roadmap' : 'Generate roadmap' %>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <% if (preview) { %>
+          <div class="wizard-card mt-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div>
+                <span class="eyebrow">Generated plan</span>
+                <h2 class="h5 mt-2 mb-1"><%= preview.plan.title %></h2>
+                <p class="small text-muted mb-0">
+                  Starts <%= preview.plan.start_date %> &middot; finishes <%= preview.plan.end_date %>
+                  &middot; target <%= preview.plan.target_date %>
+                </p>
+              </div>
+              <% if (preview.plan.feasibility >= 0.999) { %>
+                <span class="badge badge-success-soft">Fits your hours</span>
+              <% } else { %>
+                <span class="badge badge-warning-soft">Compressed to fit</span>
+              <% } %>
+            </div>
+
+            <div class="stat-row mt-4">
+              <div class="stat"><span class="stat-value"><%= preview.plan.total_topics %></span><span class="stat-label">Topics</span></div>
+              <div class="stat"><span class="stat-value"><%= preview.plan.total_weeks %></span><span class="stat-label">Weeks</span></div>
+              <div class="stat"><span class="stat-value"><%= preview.plan.required_hours %></span><span class="stat-label">Hours needed</span></div>
+              <div class="stat"><span class="stat-value"><%= preview.plan.available_hours %></span><span class="stat-label">Hours available</span></div>
+            </div>
+
+            <% if (preview.plan.is_compressed) { %>
+              <div class="alert alert-warning small mt-3 mb-0">
+                Your target date does not have room for the full syllabus at
+                <%= preview.plan.daily_study_hours %> hours a day, so the lowest-weightage topics have
+                been deferred. Extend the target date or add hours to cover everything.
+              </div>
+            <% } %>
+
+            <ol class="preview-list mt-4">
+              <% preview.groups.forEach(function (group) { %>
+                <li>
+                  <div class="preview-head">
+                    <div>
+                      <strong><%= group.title %></strong>
+                      <span class="d-block small text-muted">
+                        Week <%= group.weekStart %><% if (group.weekEnd !== group.weekStart) { %>&ndash;<%= group.weekEnd %><% } %>
+                        &middot; <%= group.topics.length %> topics &middot; <%= group.hours %> h
+                      </span>
+                    </div>
+                    <span class="badge badge-slate-soft"><%= group.topics.length %> topics</span>
+                  </div>
+                  <ul class="preview-topics">
+                    <% group.topics.forEach(function (topic) { %>
+                      <li><%= topic.title %><span class="text-muted small"> &middot; W<%= topic.week_no %> &middot; <%= topic.estimated_hours %> h</span></li>
+                    <% }); %>
+                    <% group.milestones.forEach(function (milestone) { %>
+                      <li class="is-milestone"><i class="bi bi-flag me-1"></i><%= milestone.title %></li>
+                    <% }); %>
+                  </ul>
+                </li>
+              <% }); %>
+            </ol>
+
+            <div class="wizard-actions">
+              <span class="small text-muted">Every topic stays editable on the roadmap.</span>
+              <a href="/onboarding/step-5" class="btn btn-primary px-4">
+                Continue <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

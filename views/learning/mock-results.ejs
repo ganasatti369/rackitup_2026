@@ -1,0 +1,128 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <a href="/learning/mock-tests" class="small text-muted d-inline-block mb-3">
+      <i class="bi bi-arrow-left me-1"></i>All mock tests
+    </a>
+
+    <% if (attempt.auto_submitted) { %>
+      <div class="alert alert-warning app-alert" role="alert">
+        <i class="bi bi-clock-history me-1"></i>
+        This attempt was submitted automatically when the timer ran out.
+      </div>
+    <% } %>
+
+    <div class="panel result-head">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <span class="eyebrow"><%= test.test_type === 'exam' ? 'Exam level' : 'Subject level' %></span>
+          <h1 class="h4 mt-2 mb-1"><%= test.title %></h1>
+          <p class="small text-muted mb-0">
+            <%= attempt.correct_count + attempt.wrong_count %> of <%= review.length %> attempted &middot;
+            <%= Math.floor(attempt.time_taken_seconds / 60) %> min <%= attempt.time_taken_seconds % 60 %> s
+          </p>
+        </div>
+        <div class="score-box">
+          <span class="score-value"><%= attempt.score %></span>
+          <span class="score-total">/ <%= attempt.total_marks %></span>
+          <span class="score-label">marks</span>
+        </div>
+      </div>
+
+      <div class="stat-row mt-4">
+        <div class="stat">
+          <span class="stat-value"><%= attempt.accuracy %>%</span>
+          <span class="stat-label">Accuracy</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value text-success"><%= attempt.correct_count %></span>
+          <span class="stat-label">Correct</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value text-danger"><%= attempt.wrong_count %></span>
+          <span class="stat-label">Wrong</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value text-muted"><%= attempt.unattempted_count %></span>
+          <span class="stat-label">Unattempted</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <h2 class="h6 mb-3">Subject breakdown</h2>
+          <div class="chart-box"><canvas id="subjectChart" role="img" aria-label="Correct, wrong and unattempted questions per subject"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <h2 class="h6 mb-3">Accuracy by difficulty</h2>
+          <div class="chart-box"><canvas id="difficultyChart" role="img" aria-label="Correct, wrong and unattempted questions per difficulty"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h6 mt-4 mb-2">Answer review</h2>
+    <ol class="review-list">
+      <% review.forEach(function (question, index) { %>
+        <li class="panel review-item <%= question.isCorrect ? 'is-correct' : (question.answered ? 'is-wrong' : 'is-skipped') %>">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="q-index">Q<%= index + 1 %></span>
+            <span class="badge badge-slate-soft text-capitalize"><%= question.difficulty %></span>
+            <% if (!question.answered) { %>
+              <span class="badge badge-slate-soft">Unattempted</span>
+            <% } else if (question.isCorrect) { %>
+              <span class="badge badge-success-soft">Correct</span>
+            <% } else { %>
+              <span class="badge badge-warning-soft">Wrong</span>
+            <% } %>
+            <span class="small text-muted"><%= question.subject_name %></span>
+          </div>
+
+          <p class="question-text"><%= question.question_text %></p>
+
+          <% if (question.question_type === 'numerical') { %>
+            <p class="small mb-1">
+              Your answer: <strong><%= question.numericalValue === null ? 'not attempted' : question.numericalValue %></strong>
+              &middot; correct: <strong><%= question.correct_value %></strong>
+            </p>
+          <% } else { %>
+            <p class="small mb-1">
+              Your answer:
+              <strong>
+                <% if (question.selectedIndex === null) { %>
+                  not attempted
+                <% } else { %>
+                  <%= String.fromCharCode(65 + question.selectedIndex) %>. <%= question.optionList[question.selectedIndex] %>
+                <% } %>
+              </strong>
+              &middot; correct:
+              <strong><%= String.fromCharCode(65 + question.correct_index) %>. <%= question.optionList[question.correct_index] %></strong>
+            </p>
+          <% } %>
+
+          <div class="explanation mt-2">
+            <span class="small fw-semibold d-block mb-1"><i class="bi bi-list-ol me-1 text-indigo"></i>Explanation</span>
+            <p class="small mb-0"><%= question.explanation %></p>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <form method="post" action="/learning/mock-tests/<%= test.id %>/start">
+        <%- include('../partials/csrf-field') %>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Take it again</button>
+      </form>
+      <a href="/learning/mock-tests" class="btn btn-outline-secondary">Back to mock tests</a>
+      <a href="/mentor" class="btn btn-link">Ask the AI Mentor about this score</a>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="mock-chart-data"><%- chartJson.replace(/</g, '\\u003c') %></script>
+
+<%- include('../partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/mock-results.js'] }) %>

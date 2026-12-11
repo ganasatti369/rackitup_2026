@@ -1,0 +1,139 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <a href="<%= basePath %><%= query %>" class="small text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to the question list
+      </a>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge badge-slate-soft text-capitalize"><%= question.difficulty %></span>
+        <span class="badge badge-primary-soft"><%= question.question_type === 'numerical' ? 'Numerical answer' : 'Multiple choice' %></span>
+        <% if (question.source === 'pyq') { %>
+          <span class="badge badge-warning-soft">PYQ <%= question.year %></span>
+        <% } %>
+        <% if (question.is_verified) { %>
+          <span class="badge badge-success-soft"><i class="bi bi-patch-check me-1"></i>Verified official</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="panel question-panel">
+          <span class="eyebrow"><%= question.subject_name %><% if (question.topic_name) { %> &middot; <%= question.topic_name %><% } %></span>
+          <h1 class="h5 mt-2 mb-3"><%= question.question_text %></h1>
+
+          <form method="post" action="<%= basePath %>/<%= question.id %><%= query %>">
+            <%- include('../partials/csrf-field') %>
+            <input type="hidden" name="subject" value="<%= filters.subjectId || '' %>">
+            <input type="hidden" name="topic" value="<%= filters.topicId || '' %>">
+            <input type="hidden" name="year" value="<%= filters.year || '' %>">
+            <input type="hidden" name="difficulty" value="<%= filters.difficulty || '' %>">
+
+            <% if (question.question_type === 'numerical') { %>
+              <label class="form-label" for="numericalValue">Your answer</label>
+              <input class="form-control" id="numericalValue" name="numericalValue" type="number" step="any"
+                     inputmode="decimal" required
+                     <%= result && result.numericalValue !== null ? 'value="' + result.numericalValue + '"' : '' %>
+                     <%= result ? 'disabled' : '' %>>
+              <p class="form-text">Answers within &plusmn;<%= question.tolerance > 0 ? question.tolerance : 0.01 %> of the exact value are accepted.</p>
+            <% } else { %>
+              <div class="option-list">
+                <% question.optionList.forEach(function (option, index) { %>
+                  <%
+                    var state = '';
+                    if (result) {
+                      if (index === question.correct_index) state = 'is-correct';
+                      else if (result.selectedIndex === index) state = 'is-wrong';
+                    }
+                  %>
+                  <label class="option-item <%= state %>">
+                    <input class="form-check-input" type="radio" name="selectedIndex" value="<%= index %>"
+                           <%= result && result.selectedIndex === index ? 'checked' : '' %>
+                           <%= result ? 'disabled' : '' %>>
+                    <span class="option-letter"><%= String.fromCharCode(65 + index) %></span>
+                    <span class="option-text"><%= option %></span>
+                    <% if (result && index === question.correct_index) { %>
+                      <i class="bi bi-check-circle-fill option-mark"></i>
+                    <% } %>
+                  </label>
+                <% }); %>
+              </div>
+            <% } %>
+
+            <% if (!result) { %>
+              <button class="btn btn-primary mt-3" type="submit">
+                <i class="bi bi-lightning-charge me-1"></i>Check answer
+              </button>
+            <% } %>
+          </form>
+
+          <% if (result) { %>
+            <div class="result-banner <%= result.isCorrect ? 'is-correct' : (result.answered ? 'is-wrong' : 'is-skipped') %>">
+              <i class="bi <%= result.isCorrect ? 'bi-check-circle-fill' : (result.answered ? 'bi-x-circle-fill' : 'bi-dash-circle') %>"></i>
+              <div>
+                <strong>
+                  <%= result.isCorrect ? 'Correct' : (result.answered ? 'Not quite' : 'No answer submitted') %>
+                </strong>
+                <p class="small mb-0">
+                  <% if (question.question_type === 'numerical') { %>
+                    Correct answer: <strong><%= question.correct_value %></strong>
+                    <% if (result.numericalValue !== null) { %>&middot; your answer: <%= result.numericalValue %><% } %>
+                  <% } else { %>
+                    Correct option: <strong><%= String.fromCharCode(65 + question.correct_index) %>. <%= question.optionList[question.correct_index] %></strong>
+                  <% } %>
+                </p>
+              </div>
+            </div>
+
+            <div class="explanation">
+              <h2 class="h6 mb-2"><i class="bi bi-list-ol me-1 text-indigo"></i>Step-by-step explanation</h2>
+              <p class="mb-0"><%= question.explanation %></p>
+            </div>
+
+            <% if (previous) { %>
+              <p class="small text-muted mt-3 mb-0">
+                Last attempt on this question: <%= previous.is_correct ? 'correct' : 'incorrect' %>
+                &middot; <%= previous.created_at %> UTC
+              </p>
+            <% } %>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <% if (nextId) { %>
+                <a class="btn btn-primary" href="<%= basePath %>/<%= nextId %><%= query %>">
+                  Next question<i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              <% } %>
+              <a class="btn btn-outline-secondary" href="<%= basePath %><%= query %>">Back to list</a>
+              <a class="btn btn-link" href="<%= basePath %>/<%= question.id %><%= query %>">Try again</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel">
+          <h2 class="h6 mb-2">Question facts</h2>
+          <ul class="note-facts">
+            <li><span>Subject</span><strong><%= question.subject_name %></strong></li>
+            <li><span>Topic</span><strong><%= question.topic_name || '-' %></strong></li>
+            <li><span>Type</span><strong><%= question.question_type === 'numerical' ? 'Numerical' : 'MCQ' %></strong></li>
+            <li><span>Marks</span><strong><%= question.marks %></strong></li>
+            <li><span>Source</span><strong><%= question.source === 'pyq' ? 'Official PYQ ' + question.year : 'Practice set' %></strong></li>
+          </ul>
+          <div class="d-grid gap-2 mt-3">
+            <a href="/learning/notes?topic=<%= question.topic_id %>" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-journal-text me-1"></i>Read the notes
+            </a>
+            <a href="/learning/formulas?topic=<%= question.topic_id %>" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-sigma me-1"></i>Formulas
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

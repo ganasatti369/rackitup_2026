@@ -1,0 +1,105 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <span class="eyebrow">Roadmap</span>
+        <h1 class="h3 mt-2 mb-1"><%= plan.title %></h1>
+        <p class="text-muted mb-0">
+          <%= summary.total_topics %> topics &middot; <%= summary.milestones %> milestones &middot;
+          <%= plan.total_weeks %> weeks &middot; <%= plan.start_date %> &rarr; <%= plan.end_date %>
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <form method="post" action="/roadmap/regenerate">
+          <%- include('partials/csrf-field') %>
+          <button class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-repeat me-1"></i>Rebuild roadmap
+          </button>
+        </form>
+        <a href="/dashboard" class="btn btn-primary">Back to dashboard</a>
+      </div>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex gap-4 small">
+          <span><strong><%= plan.progress_percent %>%</strong> <span class="text-muted">complete</span></span>
+          <span><strong><%= summary.completed_nodes %></strong> <span class="text-muted">items done</span></span>
+          <span><strong><%= summary.total_nodes %></strong> <span class="text-muted">total items</span></span>
+        </div>
+        <span class="small text-muted">
+          <%= plan.daily_study_hours %> h/day &middot; <%= plan.current_level %> level
+        </span>
+      </div>
+      <div class="progress mt-3" style="height: 8px">
+        <div class="progress-bar" style="width: <%= plan.progress_percent %>%"></div>
+      </div>
+      <% if (plan.is_compressed) { %>
+        <div class="alert alert-warning small mt-3 mb-0">
+          This plan is compressed to fit your target date. Extend the date or add daily hours to cover
+          the deferred topics.
+        </div>
+      <% } %>
+    </div>
+
+    <div class="roadmap">
+      <% groups.forEach(function (group) { %>
+        <section class="road-group">
+          <header class="road-group-head">
+            <div>
+              <h2 class="h6 mb-0"><%= group.subject.title %></h2>
+              <span class="small text-muted">
+                Week <%= group.subject.week_no %> &middot; <%= group.hours %> h &middot;
+                <%= group.done %>/<%= group.total %> done
+              </span>
+            </div>
+            <span class="badge badge-slate-soft"><%= group.total %> items</span>
+          </header>
+
+          <ul class="road-items">
+            <% group.items.forEach(function (item) { %>
+              <li id="node-<%= item.id %>"
+                  class="road-item <%= item.status === 'completed' ? 'is-done' : '' %> <%= item.node_type === 'milestone' ? 'is-milestone' : '' %>">
+                <form method="post" action="/roadmap/<%= plan.id %>/node/<%= item.id %>/toggle" class="road-toggle">
+                  <%- include('partials/csrf-field') %>
+                  <button type="submit" class="tick-btn"
+                          aria-label="<%= item.status === 'completed' ? 'Mark as not done' : 'Mark as done' %>">
+                    <% if (item.status === 'completed') { %><i class="bi bi-check-lg"></i><% } %>
+                  </button>
+                </form>
+
+                <div class="road-body">
+                  <span class="road-title">
+                    <% if (item.node_type === 'milestone') { %><i class="bi bi-flag me-1"></i><% } %>
+                    <%= item.title %>
+                  </span>
+                  <span class="road-meta">
+                    Week <%= item.week_no %> &middot; <%= item.prettyDate %> &middot; <%= item.estimated_hours %> h
+                    <% if (item.status === 'completed') { %>&middot; done<% } %>
+                  </span>
+                </div>
+
+                <div class="road-move">
+                  <form method="post" action="/roadmap/<%= plan.id %>/node/<%= item.id %>/move">
+                    <%- include('partials/csrf-field') %>
+                    <input type="hidden" name="direction" value="up">
+                    <button type="submit" class="move-btn" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
+                  </form>
+                  <form method="post" action="/roadmap/<%= plan.id %>/node/<%= item.id %>/move">
+                    <%- include('partials/csrf-field') %>
+                    <input type="hidden" name="direction" value="down">
+                    <button type="submit" class="move-btn" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+                  </form>
+                </div>
+              </li>
+            <% }); %>
+          </ul>
+        </section>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer', { scripts: ['/js/roadmap.js'] }) %>

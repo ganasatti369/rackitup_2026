@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-5">
+        <div class="auth-card">
+          <span class="eyebrow">Welcome back</span>
+          <h1 class="h3 mt-2 mb-1">Sign in</h1>
+          <p class="text-muted mb-4">Pick up your plan where you left it.</p>
+
+          <form method="post" action="/login" novalidate>
+            <%- include('../partials/csrf-field') %>
+            <% if (next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email address</label>
+              <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>"
+                     id="email" name="email" value="<%= old.email || '' %>"
+                     autocomplete="email" required>
+              <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email.msg %></div><% } %>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control <%= errors.password ? 'is-invalid' : '' %>"
+                     id="password" name="password" autocomplete="current-password" required>
+              <% if (errors.password) { %><div class="invalid-feedback"><%= errors.password.msg %></div><% } %>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+          </form>
+
+          <div class="demo-hint mt-4">
+            <i class="bi bi-lightning-charge me-1"></i>
+            Demo account: <code>demo@exampath.app</code> / <code>Demo@1234</code>
+          </div>
+
+          <p class="text-center small text-muted mt-3 mb-0">
+            New here? <a href="/register">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

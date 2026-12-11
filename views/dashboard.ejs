@@ -1,0 +1,346 @@
+<%- include('partials/head', { title: title }) %>
+
+<%
+  var firstName = currentUser.fullName.split(' ')[0];
+  var cards = [
+    { key: 'examDetails', href: exam ? '/exams/' + exam.slug : '/dashboard', icon: 'bi-mortarboard', title: 'Exam Details' },
+    { key: 'videos', href: '/learning/videos', icon: 'bi-camera-video', title: 'Video Lessons' },
+    { key: 'notes', href: '/learning/notes', icon: 'bi-journal-text', title: 'Notes' },
+    { key: 'formulas', href: '/learning/formulas', icon: 'bi-sigma', title: 'Important Formulas' },
+    { key: 'practice', href: '/learning/practice', icon: 'bi-patch-question', title: 'Practice Questions' },
+    { key: 'pyqs', href: '/learning/pyqs', icon: 'bi-clock-history', title: 'PYQs' },
+    { key: 'mockTests', href: '/learning/mock-tests', icon: 'bi-stopwatch', title: 'Mock Tests' },
+    { key: 'aiMentor', href: '/mentor', icon: 'bi-stars', title: 'AI Mentor' }
+  ];
+%>
+
+<section class="section pb-0">
+  <div class="container">
+
+    <% if (expiring.length) { %>
+      <%
+        var mostUrgent = expiring[0].severity;
+        var alertClass = mostUrgent === 'danger' ? 'danger' : (mostUrgent === 'warning' ? 'warning' : 'info');
+      %>
+      <div class="alert alert-<%= alertClass %> app-alert expiry-banner mb-3" role="alert">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-hourglass-split"></i>
+          <strong>Subject package<%= expiring.length === 1 ? '' : 's' %> expiring soon</strong>
+        </div>
+        <ul class="expiry-list">
+          <% expiring.forEach(function (pkg) { %>
+            <li>
+              <span class="expiry-chip expiry-chip-<%= pkg.severity %>">
+                <%= pkg.daysLeft === 0 ? 'Today' : pkg.dayLabel %>
+              </span>
+              <span class="flex-grow-1">
+                <strong><%= pkg.package_name %></strong>
+                <span class="text-muted">&middot; <%= pkg.subject_name %> &middot; until <%= pkg.prettyExpiry %></span>
+              </span>
+              <a href="/learning/notes?subject=<%= pkg.subject_id %>" class="btn btn-sm btn-outline-secondary">Revise</a>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
+    <header class="dash-hero">
+      <div class="dash-hero-body">
+        <span class="eyebrow">Your preparation</span>
+        <h1 class="dash-greeting">Hello, <%= firstName %>!</h1>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+          <% if (exam) { %>
+            <span class="badge badge-primary-soft">
+              <i class="bi bi-mortarboard me-1"></i><%= exam.short_name || exam.name %>
+            </span>
+            <% if (branch) { %>
+              <span class="badge badge-slate-soft"><i class="bi bi-diagram-3 me-1"></i><%= branch.name %></span>
+            <% } %>
+            <% if (exam.data_status === 'demo') { %>
+              <span class="badge demo-badge"><i class="bi bi-info-circle me-1"></i>Dates: To be announced</span>
+            <% } %>
+          <% } else { %>
+            <span class="badge badge-slate-soft">No exam selected yet</span>
+          <% } %>
+        </div>
+        <p class="dash-encourage"><i class="bi bi-quote me-1"></i><%= encouragement %></p>
+      </div>
+      <% if (plan) { %>
+        <div class="dash-hero-ring">
+          <div class="ring" style="--pct: <%= plan.progress_percent %>%">
+            <div class="ring-inner">
+              <span class="ring-value"><%= plan.progress_percent %>%</span>
+              <span class="ring-label">complete</span>
+            </div>
+          </div>
+          <p class="small text-muted mb-0 mt-2 text-center">
+            <% if (typeof daysLeft === 'number') { %><%= daysLeft %> days to target<% } %>
+          </p>
+        </div>
+      <% } %>
+    </header>
+
+    <% if (!exam) { %>
+      <div class="empty-state mt-4">
+        <span class="empty-icon"><i class="bi bi-signpost"></i></span>
+        <h2 class="h5 mt-3">No active exam yet</h2>
+        <p class="text-muted">Choose an exam and build a roadmap, and this dashboard fills up.</p>
+        <form method="post" action="/onboarding/restart">
+          <%- include('partials/csrf-field') %>
+          <button class="btn btn-primary">Choose my exam</button>
+        </form>
+      </div>
+    <% } else { %>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="next-card h-100 d-flex flex-column">
+          <span class="next-label"><i class="bi bi-arrow-right-circle me-1"></i>Next Step for You</span>
+          <% if (nextStep) { %>
+            <h2 class="h4 mt-2 mb-1"><%= nextStep.title %></h2>
+            <p class="mb-0 text-white-50 small">
+              <%= nextStep.topic.subject_name %> &middot;
+              <%= nextStep.lessonCount %> lesson<%= nextStep.lessonCount === 1 ? '' : 's' %> &middot;
+              <%= nextStep.noteCount %> note<%= nextStep.noteCount === 1 ? '' : 's' %> &middot;
+              <%= nextStep.questionCount %> question<%= nextStep.questionCount === 1 ? '' : 's' %>
+            </p>
+            <p class="mt-3 mb-0"><%= nextStep.action %></p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <a href="<%= nextStep.href %>" class="btn btn-light px-3">
+                <i class="bi bi-play-fill me-1"></i>Start Learning
+              </a>
+              <a href="/roadmap" class="btn btn-outline-light px-3">See the full sequence</a>
+            </div>
+          <% } else { %>
+            <h2 class="h4 mt-2 mb-2">Every topic on your roadmap is done.</h2>
+            <p class="mb-0 text-white-50">Switch to mock tests and PYQs to hold the edge.</p>
+            <div class="mt-4">
+              <a href="/learning/mock-tests" class="btn btn-light px-3">Open mock tests</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel h-100 d-flex flex-column">
+          <h2 class="h6 mb-3"><i class="bi bi-play-circle me-1 text-indigo"></i>Continue Learning</h2>
+          <% if (continueLearning && continueLearning.lesson) { %>
+            <p class="small text-muted mb-1"><%= continueLearning.lesson.subject_name %> &middot; <%= continueLearning.lesson.topic_name %></p>
+            <p class="fw-semibold mb-2"><%= continueLearning.lesson.title %></p>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">Topic completion</span>
+              <span class="fw-semibold"><%= continueLearning.percent %>%</span>
+            </div>
+            <div class="progress" style="height: 7px">
+              <div class="progress-bar" style="width: <%= continueLearning.percent %>%"></div>
+            </div>
+            <p class="small text-muted mt-2 mb-0">
+              <%= continueLearning.topicDone %> of <%= continueLearning.topicTotal %> lessons in this topic &middot;
+              <%= continueLearning.stats.completed %>/<%= continueLearning.stats.total %> overall
+            </p>
+            <div class="mt-auto pt-3">
+              <a href="/learning/videos?topic=<%= continueLearning.lesson.topic_id %>" class="btn btn-primary w-100">
+                <i class="bi bi-play-fill me-1"></i>Continue Watching
+              </a>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0">
+              You have watched every seeded lesson. Revisit any topic or move on to practice.
+            </p>
+            <div class="mt-auto pt-3">
+              <a href="/learning/videos" class="btn btn-outline-secondary w-100">Browse lessons</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mt-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <span class="eyebrow">Active examination</span>
+          <h2 class="h5 mt-2 mb-1"><%= exam.name %></h2>
+          <p class="small text-muted mb-2">
+            <%= branch ? branch.name : 'General' %>
+            <% if (exam.conducting_body) { %> &middot; <%= exam.conducting_body %><% } %>
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <span class="badge demo-badge"><i class="bi bi-info-circle me-1"></i>To be announced</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#examDetailsModal">
+            <i class="bi bi-eye me-1"></i>View Exam Details
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-2 mt-2">
+        <div class="col-sm-6 col-lg-3">
+          <div class="fact-box">
+            <h3>Exam mode</h3>
+            <p class="small mb-0"><%= exam.exam_mode %></p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="fact-box">
+            <h3>Official date</h3>
+            <p class="small mb-0">To be announced <span class="text-muted">(demo)</span></p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="fact-box">
+            <h3>Frequency</h3>
+            <p class="small mb-0"><%= exam.exam_frequency || 'Annual' %></p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="fact-box">
+            <h3>Difficulty</h3>
+            <p class="small mb-0"><%= exam.difficulty_level %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-2 mt-1">
+        <div class="col-lg-6">
+          <div class="fact-box h-100">
+            <h3>Exam pattern</h3>
+            <p class="small mb-0"><%= exam.exam_pattern %></p>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="fact-box h-100">
+            <h3>Syllabus summary</h3>
+            <p class="small mb-0"><%= exam.syllabus_summary %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+      <h2 class="h6 mb-0">Learning modules</h2>
+      <span class="small text-muted">Filtered for <%= exam.short_name || exam.name %><%= branch ? ' / ' + branch.code : '' %></span>
+    </div>
+
+    <div class="module-grid">
+      <% cards.forEach(function (card) { %>
+        <% var stat = modules ? modules[card.key] : null; %>
+        <a class="module-card" href="<%= card.href %>">
+          <span class="module-icon"><i class="bi <%= card.icon %>"></i></span>
+          <span class="module-title"><%= card.title %></span>
+          <span class="module-meta">
+            <% if (stat && stat.meta) { %>
+              <%= stat.meta %>
+            <% } else if (stat && typeof stat.value === 'number') { %>
+              <%= stat.value %> available
+            <% } else if (stat) { %>
+              <%= stat.value %>
+            <% } else { %>Open<% } %>
+          </span>
+        </a>
+      <% }); %>
+    </div>
+
+    <% if (plan) { %>
+      <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <h2 class="h6 mb-3">Topics per subject</h2>
+            <div class="chart-box"><canvas id="subjectChart" aria-label="Completed and remaining topics per subject" role="img"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="panel h-100">
+            <h2 class="h6 mb-3">Planned vs completed hours</h2>
+            <div class="chart-box"><canvas id="weekChart" aria-label="Planned and completed hours per week" role="img"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-lg-7">
+          <div class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 mb-0">Subject progress</h2>
+              <a href="/roadmap" class="small">Full roadmap</a>
+            </div>
+            <ul class="subject-list">
+              <% subjects.forEach(function (subject) { %>
+                <li>
+                  <div class="d-flex justify-content-between small">
+                    <span><%= subject.title %></span>
+                    <span class="text-muted"><%= subject.done %>/<%= subject.total %> &middot; <%= subject.hours %> h</span>
+                  </div>
+                  <div class="progress mt-1" style="height: 6px">
+                    <div class="progress-bar" style="width: <%= subject.total ? Math.round((subject.done / subject.total) * 100) : 0 %>%"></div>
+                  </div>
+                </li>
+              <% }); %>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="panel h-100">
+            <h2 class="h6 mb-3">Upcoming milestones</h2>
+            <% if (milestones.length === 0) { %>
+              <p class="small text-muted mb-0">No milestones left on this plan.</p>
+            <% } else { %>
+              <ul class="milestone-list">
+                <% milestones.forEach(function (milestone) { %>
+                  <li>
+                    <i class="bi bi-flag"></i>
+                    <div>
+                      <span class="d-block small fw-semibold"><%= milestone.title %></span>
+                      <span class="small text-muted">Week <%= milestone.week_no %> &middot; <%= milestone.prettyDate %></span>
+                    </div>
+                  </li>
+                <% }); %>
+              </ul>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="modal fade" id="examDetailsModal" tabindex="-1" aria-labelledby="examDetailsLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h2 class="modal-title h5 mb-1" id="examDetailsLabel"><%= exam.name %></h2>
+              <span class="small text-muted"><%= branch ? branch.name : 'General' %> &middot; <%= exam.conducting_body %></span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <span class="badge demo-badge mb-3"><i class="bi bi-info-circle me-1"></i>Demo / To be announced</span>
+            <p class="small"><%= exam.description %></p>
+            <dl class="compare-specs">
+              <dt>Eligibility</dt><dd><%= exam.eligibility %></dd>
+              <dt>Exam pattern</dt><dd><%= exam.exam_pattern %></dd>
+              <dt>Syllabus summary</dt><dd><%= exam.syllabus_summary %></dd>
+              <dt>Exam mode</dt><dd><%= exam.exam_mode %></dd>
+              <dt>Frequency</dt><dd><%= exam.exam_frequency || 'Annual' %></dd>
+              <dt>Difficulty</dt><dd><%= exam.difficulty_level %></dd>
+            </dl>
+            <% if (exam.demo_note) { %>
+              <p class="small text-muted mb-0"><i class="bi bi-exclamation-circle me-1"></i><%= exam.demo_note %></p>
+            <% } %>
+          </div>
+          <div class="modal-footer">
+            <a href="/exams/<%= exam.slug %>" class="btn btn-outline-secondary">Open full syllabus</a>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% } %>
+  </div>
+</section>
+
+<% if (chartJson) { %>
+  <script type="application/json" id="chart-data"><%- chartJson.replace(/</g, '\\u003c') %></script>
+  <%- include('partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/dashboard.js'] }) %>
+<% } else { %>
+  <%- include('partials/footer') %>
+<% } %>

@@ -1,0 +1,138 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">Personalised exam preparation</span>
+        <h1 class="hero-title mt-3">
+          We tell you <span class="text-indigo">what to study</span>,
+          where to study and what to do next.
+        </h1>
+        <p class="hero-sub mt-3">
+          <%= brand.name %> turns nine competitive exam categories into one ordered study plan.
+          Pick your exams, tell us how many hours you have, and get a week-by-week roadmap with the
+          next action always in front of you.
+        </p>
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+          <a href="/register" class="btn btn-primary btn-lg px-4">Build my roadmap</a>
+          <a href="/login" class="btn btn-outline-secondary btn-lg px-4">Sign in</a>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          Demo account:
+          <code>demo@exampath.app</code> / <code>Demo@1234</code>
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-card">
+          <div class="hero-card-head">
+            <span class="pill">This week</span>
+            <span class="small text-muted">GATE &middot; ECE</span>
+          </div>
+          <ul class="hero-list">
+            <li>
+              <span class="tick"><i class="bi bi-check2"></i></span>
+              <div>
+                <strong>Networks: Network Theorems</strong>
+                <span class="d-block small text-muted">Week 3 &middot; 5.0 h &middot; completed</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick is-next"><i class="bi bi-arrow-right"></i></span>
+              <div>
+                <strong>Analog Circuits: Op-Amp Circuits</strong>
+                <span class="d-block small text-muted">Next action &middot; 6.0 h</span>
+              </div>
+            </li>
+            <li>
+              <span class="tick"><i class="bi bi-flag"></i></span>
+              <div>
+                <strong>Milestone: Mock test + revision</strong>
+                <span class="d-block small text-muted">After Analog Circuits</span>
+              </div>
+            </li>
+          </ul>
+          <div class="hero-card-foot">
+            <div class="d-flex justify-content-between small">
+              <span class="text-muted">Plan progress</span>
+              <span class="fw-semibold">34%</span>
+            </div>
+            <div class="progress mt-2" style="height: 8px">
+              <div class="progress-bar" style="width: 34%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card h-100">
+          <span class="feature-icon"><i class="bi bi-list-check"></i></span>
+          <h3>What to study</h3>
+          <p>Every branch is broken into subjects, topics and subtopics, ordered by weightage and your current level.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card h-100">
+          <span class="feature-icon"><i class="bi bi-calendar3"></i></span>
+          <h3>Where to study</h3>
+          <p>Your daily hours and target date are converted into weeks and dated milestones, so the syllabus has a schedule.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card h-100">
+          <span class="feature-icon"><i class="bi bi-arrow-right-circle"></i></span>
+          <h3>What to do next</h3>
+          <p>The dashboard always shows one next action. Tick it off and the plan, charts and milestones move with you.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="eyebrow">How it works</span>
+        <h2 class="mt-2">Five steps from signup to a live plan</h2>
+        <p class="text-muted mt-2">
+          You can stop at any step and pick up where you left off. Nothing is generated until you
+          confirm it.
+        </p>
+      </div>
+      <div class="col-lg-7">
+        <ol class="how-list">
+          <li><span class="num">1</span><div><strong>Personalise</strong><span>Language and education category.</span></div></li>
+          <li><span class="num">2</span><div><strong>Choose exams</strong><span>Multi-select from 9 categories and pick your branch.</span></div></li>
+          <li><span class="num">3</span><div><strong>Compare</strong><span>Eligibility, pattern, mode and syllabus side by side.</span></div></li>
+          <li><span class="num">4</span><div><strong>Generate a roadmap</strong><span>Level, daily hours and target date become an ordered plan.</span></div></li>
+          <li><span class="num">5</span><div><strong>Begin</strong><span>Start now, or save your progress and resume later.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2 class="mb-1">Ready to stop guessing?</h2>
+        <p class="mb-0 text-white-50">Nine exam categories, five GATE branches, one ordered plan.</p>
+      </div>
+      <a href="/register" class="btn btn-light btn-lg px-4">Get started free</a>
+    </div>
+    <p class="text-center small text-muted mt-4 mb-0">
+      <%- include('partials/demo-badge') %>
+      Syllabi are realistic sample content; dates and fees must be checked against the official notification.
+    </p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

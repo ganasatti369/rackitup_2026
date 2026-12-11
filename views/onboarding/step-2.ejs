@@ -1,0 +1,86 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <%- include('../partials/wizard-progress', { step: step }) %>
+
+        <div class="wizard-card">
+          <span class="eyebrow">Step 2 of 5</span>
+          <h1 class="h4 mt-2 mb-1">Which exams are you preparing for?</h1>
+          <p class="text-muted">
+            Select one or more categories. Where an exam has branches (GATE), pick the branch you are
+            targeting.
+          </p>
+
+          <% if (errors.exams) { %>
+            <div class="alert alert-danger py-2 small"><%= errors.exams.msg %></div>
+          <% } %>
+
+          <form method="post" action="/onboarding/step-2" novalidate>
+            <%- include('../partials/csrf-field') %>
+
+            <div class="category-list mt-4">
+              <% categories.forEach(function (category) { %>
+                <div class="category-block">
+                  <div class="category-head">
+                    <span class="cat-icon" style="--accent: <%= category.accent %>">
+                      <i class="bi <%= category.icon %>"></i>
+                    </span>
+                    <div>
+                      <h2 class="h6 mb-0"><%= category.short_name %></h2>
+                      <p class="small text-muted mb-0"><%= category.description %></p>
+                    </div>
+                  </div>
+
+                  <div class="row g-2 mt-1">
+                    <% category.exams.forEach(function (exam) { %>
+                      <div class="col-md-6">
+                        <div class="exam-option" data-exam-option="<%= exam.id %>">
+                          <div class="form-check">
+                            <input class="form-check-input exam-checkbox" type="checkbox" name="exams[]"
+                                   value="<%= exam.id %>" id="exam-<%= exam.id %>"
+                                   data-exam="<%= exam.id %>"
+                                   <%= selectedIds.indexOf(exam.id) !== -1 ? 'checked' : '' %>>
+                            <label class="form-check-label" for="exam-<%= exam.id %>">
+                              <span class="fw-semibold"><%= exam.short_name %></span>
+                              <span class="d-block small text-muted"><%= exam.name %></span>
+                            </label>
+                          </div>
+
+                          <% if (exam.branches.length > 1) { %>
+                            <select class="form-select form-select-sm mt-2 branch-select"
+                                    name="branch_<%= exam.id %>" data-branch-for="<%= exam.id %>"
+                                    aria-label="Branch for <%= exam.short_name %>">
+                              <% exam.branches.forEach(function (branch) { %>
+                                <option value="<%= branch.id %>"
+                                  <%= branchByExam[exam.id] === branch.id ? 'selected' : '' %>>
+                                  <%= branch.code %> &middot; <%= branch.name %>
+                                </option>
+                              <% }); %>
+                            </select>
+                          <% } else if (exam.branches.length === 1) { %>
+                            <input type="hidden" name="branch_<%= exam.id %>" value="<%= exam.branches[0].id %>">
+                            <p class="small text-muted mb-0 mt-2"><%= exam.branches[0].name %> syllabus</p>
+                          <% } %>
+                        </div>
+                      </div>
+                    <% }); %>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+
+            <div class="wizard-actions">
+              <a href="/onboarding/step-1" class="btn btn-link text-muted px-0">Back</a>
+              <button type="submit" class="btn btn-primary px-4">Compare selected exams</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer', { scripts: ['/js/onboarding.js'] }) %>

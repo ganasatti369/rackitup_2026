@@ -1,0 +1,71 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <a href="/learning/notes" class="small text-muted d-inline-block mb-3">
+      <i class="bi bi-arrow-left me-1"></i>All notes
+    </a>
+
+    <div class="row g-3">
+      <div class="col-lg-9">
+        <article class="panel note-article">
+          <span class="eyebrow"><%= note.subject_name %> &middot; <%= note.topic_name %></span>
+          <h1 class="h4 mt-2 mb-2"><%= note.title %></h1>
+          <p class="text-muted"><%= note.summary %></p>
+
+          <% if (isLocked) { %>
+            <div class="note-preview-locked" aria-hidden="true">
+              <div class="note-preview-text"><%- note.body %></div>
+              <div class="note-fade"></div>
+            </div>
+
+            <div class="paywall">
+              <span class="paywall-icon"><i class="bi bi-lock"></i></span>
+              <h2 class="h6 mt-2">Full notes are part of the subject package</h2>
+              <p class="small text-muted mb-3">
+                The complete long notes for <strong><%= note.subject_name %></strong> unlock with its
+                ₹<%= pkg ? pkg.price_inr : 100 %> subject package.
+                Sample notes elsewhere on this page stay free.
+              </p>
+              <form method="post" action="/learning/notes/<%= note.id %>/unlock">
+                <%- include('../partials/csrf-field') %>
+                <button class="btn btn-primary" type="submit">
+                  <i class="bi bi-unlock me-1"></i>Unlock for ₹<%= pkg ? pkg.price_inr : 100 %> (demo)
+                </button>
+              </form>
+              <p class="small text-muted mt-2 mb-0">Demo mode: no payment is taken and no card is stored.</p>
+            </div>
+          <% } else { %>
+            <div class="note-full"><%- note.body %></div>
+            <% if (note.is_premium) { %>
+              <p class="small text-success mt-3 mb-0">
+                <i class="bi bi-check2-circle me-1"></i>Unlocked by your active subject package.
+              </p>
+            <% } %>
+          <% } %>
+        </article>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="panel">
+          <h2 class="h6 mb-2">In this note</h2>
+          <ul class="note-facts">
+            <li><span>Subject</span><strong><%= note.subject_name %></strong></li>
+            <li><span>Topic</span><strong><%= note.topic_name %></strong></li>
+            <li><span>Access</span><strong><%= note.is_premium ? 'Package' : 'Free' %></strong></li>
+          </ul>
+          <div class="d-grid gap-2 mt-3">
+            <a href="/learning/formulas?subject=<%= note.subject_id %>" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-sigma me-1"></i>Formulas
+            </a>
+            <a href="/learning/practice?topic=<%= note.topic_id %>" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-patch-question me-1"></i>Practise
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

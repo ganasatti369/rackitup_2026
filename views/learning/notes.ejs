@@ -1,0 +1,83 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <a href="/learning" class="small text-muted d-inline-block mb-2"><i class="bi bi-arrow-left me-1"></i>My Learning</a>
+        <h1 class="h3 mb-1">Notes</h1>
+        <p class="text-muted mb-0">Definitions, derivations and worked examples, topic by topic.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <span class="badge badge-success-soft"><%= feed.stats.free %> open</span>
+        <span class="badge badge-warning-soft"><%= feed.stats.locked %> locked</span>
+      </div>
+    </div>
+
+    <form method="get" action="/learning/notes" class="panel mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label" for="subjectFilter">Subject</label>
+          <select class="form-select" id="subjectFilter" name="subject">
+            <option value="">All subjects</option>
+            <% subjects.forEach(function (subject) { %>
+              <option value="<%= subject.id %>" <%= subjectId === subject.id ? 'selected' : '' %>><%= subject.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-lg-4 d-flex gap-2">
+          <button class="btn btn-primary flex-grow-1" type="submit">Apply filter</button>
+          <a href="/learning/notes" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <% if (feed.subjects.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-journal-text"></i></span>
+        <h2 class="h5 mt-3">No notes for this filter</h2>
+        <a href="/learning/notes" class="btn btn-primary mt-2">Show all notes</a>
+      </div>
+    <% } %>
+
+    <div class="note-groups">
+      <% feed.subjects.forEach(function (subject) { %>
+        <section class="lesson-group">
+          <header class="lesson-group-head">
+            <h2 class="h6 mb-0"><%= subject.name %></h2>
+            <span class="badge <%= subject.unlocked ? 'badge-success-soft' : 'badge-slate-soft' %>">
+              <%= subject.unlocked ? 'Package active' : 'Sample only' %>
+            </span>
+          </header>
+
+          <% subject.topics.forEach(function (topic) { %>
+            <div class="lesson-topic">
+              <div class="lesson-topic-head">
+                <span class="fw-semibold"><%= topic.name %></span>
+              </div>
+              <ul class="note-list">
+                <% topic.notes.forEach(function (note) { %>
+                  <li class="note-item">
+                    <div class="note-body">
+                      <a class="note-title" href="/learning/notes/<%= note.id %>"><%= note.title %></a>
+                      <p class="note-summary mb-0"><%= note.summary %></p>
+                    </div>
+                    <% if (note.isLocked) { %>
+                      <span class="badge badge-warning-soft"><i class="bi bi-lock me-1"></i>₹100 package</span>
+                    <% } else if (note.is_premium) { %>
+                      <span class="badge badge-success-soft"><i class="bi bi-unlock me-1"></i>Unlocked</span>
+                    <% } else { %>
+                      <span class="badge badge-slate-soft">Free preview</span>
+                    <% } %>
+                  </li>
+                <% }); %>
+              </ul>
+            </div>
+          <% }); %>
+        </section>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

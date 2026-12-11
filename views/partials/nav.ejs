@@ -1,0 +1,46 @@
+<%
+  var links = [
+    { href: '/dashboard', label: 'Home', icon: 'bi-house-door' },
+    { href: '/learning', label: 'My Learning', icon: 'bi-journal-bookmark' },
+    { href: '/mentor', label: 'AI Mentor', icon: 'bi-stars' },
+    { href: '/profile', label: 'Profile', icon: 'bi-person-circle' }
+  ];
+  var isActive = function (href) {
+    if (href === '/dashboard') return currentPath === '/dashboard';
+    return currentPath.indexOf(href) === 0;
+  };
+%>
+<nav class="navbar navbar-expand-lg app-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="<%= currentUser ? '/dashboard' : '/' %>">
+      <span class="brand-mark"><i class="bi bi-compass"></i></span>
+      <span class="brand-name"><%= brand.name %></span>
+    </a>
+
+    <% if (currentUser) { %>
+      <ul class="nav app-nav-links d-none d-lg-flex ms-auto">
+        <% links.forEach(function (link) { %>
+          <li class="nav-item">
+            <a class="nav-link <%= isActive(link.href) ? 'active' : '' %>" href="<%= link.href %>">
+              <i class="bi <%= link.icon %> me-1"></i><%= link.label %>
+            </a>
+          </li>
+        <% }); %>
+      </ul>
+      <a href="/profile" class="d-flex d-lg-none align-items-center gap-2 ms-auto text-decoration-none">
+        <span class="avatar-chip"><%= currentUser.fullName.charAt(0).toUpperCase() %></span>
+      </a>
+    <% } else { %>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navGuest"
+              aria-controls="navGuest" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navGuest">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/login">Sign in</a></li>
+          <li class="nav-item"><a class="btn btn-primary btn-sm px-3" href="/register">Get started</a></li>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</nav>

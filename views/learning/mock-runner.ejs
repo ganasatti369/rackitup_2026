@@ -1,0 +1,71 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section pt-3">
+  <div class="container">
+
+    <div class="test-bar">
+      <div class="test-bar-main">
+        <span class="eyebrow">Mock test</span>
+        <h1 class="h6 mb-0 mt-1"><%= test.title %></h1>
+        <span class="small text-muted">
+          <%= test.question_count || questions.length %> questions &middot;
+          +<%= test.positive_marks %> / -<%= test.negative_marks %> marking
+        </span>
+      </div>
+      <div class="test-timer" id="testTimer" data-remaining="<%= remaining %>" aria-live="polite">
+        <span class="test-timer-value" id="testTimerValue">--:--</span>
+        <span class="test-timer-label">remaining</span>
+      </div>
+    </div>
+
+    <form method="post" action="/learning/mock-tests/attempt/<%= attempt.id %>/submit" id="mockForm">
+      <%- include('../partials/csrf-field') %>
+      <input type="hidden" name="autoSubmitted" id="autoSubmitted" value="0">
+
+      <ol class="mock-questions">
+        <% questions.forEach(function (question, index) { %>
+          <li class="panel mock-question" id="q-<%= question.id %>">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="q-index">Q<%= index + 1 %></span>
+              <span class="badge badge-slate-soft text-capitalize"><%= question.difficulty %></span>
+              <span class="badge badge-primary-soft"><%= question.question_type === 'numerical' ? 'Numerical' : 'MCQ' %></span>
+              <% if (question.subject_name) { %>
+                <span class="small text-muted"><%= question.subject_name %></span>
+              <% } %>
+            </div>
+
+            <p class="question-text"><%= question.question_text %></p>
+
+            <% if (question.question_type === 'numerical') { %>
+              <label class="form-label" for="q<%= question.id %>value">Your answer</label>
+              <input class="form-control mock-numeric" id="q<%= question.id %>value"
+                     name="q_<%= question.id %>_value" type="number" step="any" inputmode="decimal"
+                     placeholder="Enter a number">
+            <% } else { %>
+              <div class="option-list">
+                <% question.optionList.forEach(function (option, optionIndex) { %>
+                  <label class="option-item">
+                    <input class="form-check-input" type="radio" name="q_<%= question.id %>_option" value="<%= optionIndex %>">
+                    <span class="option-letter"><%= String.fromCharCode(65 + optionIndex) %></span>
+                    <span class="option-text"><%= option %></span>
+                  </label>
+                <% }); %>
+              </div>
+            <% } %>
+          </li>
+        <% }); %>
+      </ol>
+
+      <div class="test-submit">
+        <p class="small text-muted mb-2">
+          Unanswered questions score zero. The test submits itself when the timer reaches zero.
+        </p>
+        <button class="btn btn-primary btn-lg" type="submit" id="submitTest">
+          <i class="bi bi-send-check me-1"></i>Submit test
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer', { scripts: ['/js/mock-test.js'] }) %>

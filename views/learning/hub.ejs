@@ -1,0 +1,96 @@
+<%- include('../partials/head', { title: title }) %>
+
+<%
+  var cards = [
+    { href: '/learning/videos', icon: 'bi-camera-video', title: 'Video Lessons', key: 'videos' },
+    { href: '/learning/notes', icon: 'bi-journal-text', title: 'Notes', key: 'notes' },
+    { href: '/learning/formulas', icon: 'bi-sigma', title: 'Important Formulas', key: 'formulas' },
+    { href: '/learning/practice', icon: 'bi-patch-question', title: 'Practice Questions', key: 'practice' },
+    { href: '/learning/pyqs', icon: 'bi-clock-history', title: 'PYQs', key: 'pyqs' },
+    { href: '/learning/mock-tests', icon: 'bi-stopwatch', title: 'Mock Tests', key: 'mockTests' },
+    { href: context.exam ? '/exams/' + context.exam.slug : '/dashboard', icon: 'bi-mortarboard', title: 'Exam Details', key: 'examDetails' },
+    { href: '/mentor', icon: 'bi-stars', title: 'AI Mentor', key: 'aiMentor' }
+  ];
+%>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <span class="eyebrow">My Learning</span>
+        <h1 class="h3 mt-2 mb-1">Everything for your exam, in one place</h1>
+        <p class="text-muted mb-0">
+          <% if (context.exam) { %>
+            <%= context.exam.name %><% if (context.branch) { %> &middot; <%= context.branch.name %><% } %>
+          <% } else { %>
+            No exam selected yet
+          <% } %>
+        </p>
+      </div>
+      <a href="/roadmap" class="btn btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Roadmap</a>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="eyebrow">Lesson progress</span>
+          <p class="mb-0 mt-1">
+            <strong><%= stats.completed %></strong> of <strong><%= stats.total %></strong> lessons watched
+            &middot; <%= unlockedCount %> subject package<%= unlockedCount === 1 ? '' : 's' %> active
+          </p>
+        </div>
+        <span class="badge badge-primary-soft"><%= stats.percent %>% complete</span>
+      </div>
+      <div class="progress mt-3" style="height: 8px">
+        <div class="progress-bar" style="width: <%= stats.percent %>%"></div>
+      </div>
+    </div>
+
+    <div class="module-grid module-grid-lg">
+      <% cards.forEach(function (card) { %>
+        <% var stat = modules[card.key]; %>
+        <a class="module-card" href="<%= card.href %>">
+          <span class="module-icon"><i class="bi <%= card.icon %>"></i></span>
+          <span class="module-title"><%= card.title %></span>
+          <span class="module-meta">
+            <% if (stat && stat.meta) { %><%= stat.meta %><% } else if (stat) { %><%= stat.value %><% } %>
+          </span>
+        </a>
+      <% }); %>
+    </div>
+
+    <h2 class="h6 mt-5 mb-2">Subject packages</h2>
+    <p class="small text-muted">
+      Full long notes sit behind a ₹100 subject package. Sample notes stay free.
+      Packages here are granted in demo mode - no payment is taken.
+    </p>
+
+    <% if (packages.length === 0) { %>
+      <p class="small text-muted">No packages are published for this branch yet.</p>
+    <% } else { %>
+      <div class="row g-3">
+        <% packages.forEach(function (pkg) { %>
+          <div class="col-md-6 col-xl-4">
+            <div class="panel h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h6 mb-0"><%= pkg.subject_name %></h3>
+                <span class="badge <%= pkg.expires_at ? 'badge-success-soft' : 'badge-slate-soft' %>">
+                  <%= pkg.expires_at ? 'Active' : '₹' + pkg.price_inr %>
+                </span>
+              </div>
+              <p class="small text-muted mt-2 mb-0"><%= pkg.description %></p>
+              <% if (pkg.expires_at) { %>
+                <p class="small mb-0 mt-2"><i class="bi bi-check2-circle me-1 text-success"></i>Valid until <%= pkg.expires_at.slice(0, 10) %></p>
+              <% } %>
+              <a href="/learning/notes?subject=<%= pkg.subject_id %>" class="btn btn-sm btn-outline-secondary mt-auto pt-2 mt-3">
+                Open notes
+              </a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

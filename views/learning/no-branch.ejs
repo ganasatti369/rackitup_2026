@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="empty-state">
+      <span class="empty-icon"><i class="bi bi-diagram-3"></i></span>
+      <h1 class="h5 mt-3">Pick your branch first</h1>
+      <p class="text-muted">
+        Learning modules are filtered by your exam and branch. Choose one and everything here fills up.
+      </p>
+      <form method="post" action="/onboarding/restart">
+        <%- include('../partials/csrf-field') %>
+        <button class="btn btn-primary">Choose my exam</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

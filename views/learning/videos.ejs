@@ -1,0 +1,140 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <a href="/learning" class="small text-muted d-inline-block mb-2"><i class="bi bi-arrow-left me-1"></i>My Learning</a>
+        <h1 class="h3 mb-1">Video lessons</h1>
+        <p class="text-muted mb-0">
+          Watch in order &mdash; each completed lesson advances your roadmap and the next step on Home.
+        </p>
+      </div>
+      <span class="badge badge-primary-soft"><%= feed.stats.completed %>/<%= feed.stats.total %> watched</span>
+    </div>
+
+    <form method="get" action="/learning/videos" class="panel mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label" for="subjectFilter">Subject</label>
+          <select class="form-select" id="subjectFilter" name="subject">
+            <option value="">All subjects</option>
+            <% subjects.forEach(function (subject) { %>
+              <option value="<%= subject.id %>" <%= subjectId === subject.id ? 'selected' : '' %>><%= subject.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label" for="topicFilter">Topic</label>
+          <select class="form-select" id="topicFilter" name="topic">
+            <option value="">All topics</option>
+            <% feed.subjects.forEach(function (subject) { %>
+              <% subject.topics.forEach(function (topic) { %>
+                <option value="<%= topic.id %>" <%= topicId === topic.id ? 'selected' : '' %>><%= subject.name %> &rsaquo; <%= topic.name %></option>
+              <% }); %>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-lg-4 d-flex gap-2">
+          <button class="btn btn-primary flex-grow-1" type="submit">Apply filter</button>
+          <a href="/learning/videos" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <% if (feed.subjects.length === 0) { %>
+      <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-camera-video"></i></span>
+        <h2 class="h5 mt-3">No lessons for this filter</h2>
+        <p class="text-muted mb-3">Clear the filter to see the full sequence.</p>
+        <a href="/learning/videos" class="btn btn-primary">Show all lessons</a>
+      </div>
+    <% } %>
+
+    <div class="lesson-groups">
+      <% feed.subjects.forEach(function (subject) { %>
+        <section class="lesson-group">
+          <header class="lesson-group-head">
+            <h2 class="h6 mb-0"><%= subject.name %></h2>
+            <span class="small text-muted">
+              <%= subject.topics.reduce(function (n, t) { return n + t.completed; }, 0) %>/<%= subject.topics.reduce(function (n, t) { return n + t.total; }, 0) %> watched
+            </span>
+          </header>
+
+          <% subject.topics.forEach(function (topic) { %>
+            <div class="lesson-topic">
+              <div class="lesson-topic-head">
+                <span class="fw-semibold"><%= topic.name %></span>
+                <span class="small text-muted"><%= topic.completed %>/<%= topic.total %> lessons</span>
+              </div>
+
+              <ol class="lesson-list">
+                <% topic.lessons.forEach(function (lesson, index) { %>
+                  <li class="lesson-item <%= lesson.completed ? 'is-done' : '' %>">
+                    <details class="lesson-details">
+                      <summary class="lesson-summary">
+                        <span class="lesson-num"><%= index + 1 %></span>
+                        <span class="lesson-body">
+                          <span class="lesson-title"><%= lesson.title %></span>
+                          <span class="lesson-meta">
+                            <%= lesson.duration_minutes %> min
+                            <% if (lesson.completed) { %>&middot; <span class="text-success">completed</span><% } %>
+                          </span>
+                        </span>
+                        <i class="bi bi-chevron-down lesson-chevron"></i>
+                      </summary>
+
+                      <div class="lesson-player">
+                        <p class="small text-muted mb-2"><%= lesson.description %></p>
+                        <% if (lesson.youtube_id) { %>
+                          <div class="ratio ratio-16x9">
+                            <iframe src="https://www.youtube-nocookie.com/embed/<%= lesson.youtube_id %>"
+                                    title="<%= lesson.title %>" loading="lazy"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen></iframe>
+                          </div>
+                        <% } else { %>
+                          <div class="video-placeholder">
+                            <i class="bi bi-play-btn"></i>
+                            <p class="small mb-2">
+                              Demo lesson - the official video is not embedded in this build.
+                            </p>
+                            <a class="btn btn-sm btn-primary"
+                               href="https://www.youtube.com/results?search_query=<%= encodeURIComponent(lesson.title + ' ' + topic.name + ' GATE') %>"
+                               target="_blank" rel="noopener noreferrer">
+                              <i class="bi bi-youtube me-1"></i>Find this lesson on YouTube
+                            </a>
+                          </div>
+                        <% } %>
+                      </div>
+                    </details>
+
+                    <div class="lesson-actions">
+                      <% if (lesson.completed) { %>
+                        <form method="post" action="/learning/videos/<%= lesson.id %>/reset">
+                          <%- include('../partials/csrf-field') %>
+                          <input type="hidden" name="returnTo" value="/learning/videos?topic=<%= topic.id %>">
+                          <button class="btn btn-sm btn-outline-secondary" type="submit">Reopen</button>
+                        </form>
+                      <% } else { %>
+                        <form method="post" action="/learning/videos/<%= lesson.id %>/complete">
+                          <%- include('../partials/csrf-field') %>
+                          <input type="hidden" name="returnTo" value="/learning/videos?topic=<%= topic.id %>">
+                          <button class="btn btn-sm btn-primary" type="submit">
+                            <i class="bi bi-check2 me-1"></i>Mark as Completed
+                          </button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </li>
+                <% }); %>
+              </ol>
+            </div>
+          <% }); %>
+        </section>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer', { scripts: ['/js/learning.js'] }) %>

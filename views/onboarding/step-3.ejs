@@ -1,0 +1,79 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-11">
+        <%- include('../partials/wizard-progress', { step: step }) %>
+
+        <div class="mb-4">
+          <span class="eyebrow">Step 3 of 5</span>
+          <h1 class="h4 mt-2 mb-1">Compare your selected exams</h1>
+          <p class="text-muted mb-0">
+            Same six facts for every exam, side by side. Press <strong>Start preparation</strong> on the
+            one you want the roadmap built for.
+          </p>
+        </div>
+
+        <div class="row g-3">
+          <% exams.forEach(function (exam) { %>
+            <div class="col-lg-6">
+              <article class="compare-card h-100 d-flex flex-column">
+                <header class="compare-head">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <span class="pill" style="--accent: <%= exam.category_accent %>"><%= exam.category_name %></span>
+                      <h2 class="h5 mt-2 mb-1"><%= exam.short_name %></h2>
+                      <p class="small text-muted mb-0">
+                        <%= exam.exam_name %>
+                        <% if (exam.branch_code && exam.branch_code !== 'GEN') { %>
+                          &middot; <%= exam.branch_code %> (<%= exam.branch_name %>)
+                        <% } %>
+                      </p>
+                    </div>
+                    <% if (exam.is_primary) { %><span class="badge badge-primary-soft">Selected</span><% } %>
+                  </div>
+                </header>
+
+                <p class="compare-desc"><%= exam.description %></p>
+
+                <dl class="compare-specs">
+                  <dt>Eligibility</dt>
+                  <dd><%= exam.eligibility %></dd>
+                  <dt>Exam pattern</dt>
+                  <dd><%= exam.exam_pattern %></dd>
+                  <dt>Syllabus summary</dt>
+                  <dd><%= exam.syllabus_summary %></dd>
+                  <dt>Exam mode</dt>
+                  <dd><%= exam.exam_mode %></dd>
+                </dl>
+
+                <div class="compare-foot mt-auto">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                    <span class="small text-muted">Conducted by <%= exam.conducting_body %></span>
+                    <%- include('../partials/demo-badge') %>
+                  </div>
+                  <form method="post" action="/onboarding/step-3">
+                    <%- include('../partials/csrf-field') %>
+                    <input type="hidden" name="primaryExamId" value="<%= exam.exam_id %>">
+                    <button type="submit" class="btn btn-primary w-100">
+                      Start preparation
+                      <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                  </form>
+                </div>
+              </article>
+            </div>
+          <% }); %>
+        </div>
+
+        <div class="wizard-actions">
+          <a href="/onboarding/step-2" class="btn btn-link text-muted px-0">Change exams</a>
+          <a href="/exams/<%= exams[0].exam_slug %>" class="btn btn-outline-secondary">Read full syllabus</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

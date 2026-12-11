@@ -1,0 +1,36 @@
+{
+  "name": "exampath",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personalised competitive exam preparation platform - Phase 1",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "migrate": "node db/migrate.js",
+    "seed": "node seed/index.js",
+    "reset": "node db/migrate.js --reset && node seed/index.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.4.1",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "chart.js": "^4.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "katex": "^0.16.11"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

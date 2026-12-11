@@ -1,0 +1,115 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <a href="/dashboard" class="small text-muted d-inline-block mb-3"><i class="bi bi-arrow-left me-1"></i>Back to dashboard</a>
+
+    <div class="panel">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <span class="eyebrow"><%= exam.exam_frequency %></span>
+          <h1 class="h3 mt-2 mb-1"><%= exam.name %></h1>
+          <p class="text-muted mb-0"><%= exam.conducting_body %></p>
+        </div>
+        <div class="text-end">
+          <%- include('../partials/demo-badge') %>
+          <p class="small text-muted mt-2 mb-0"><%= exam.exam_mode %></p>
+        </div>
+      </div>
+
+      <p class="mt-3 mb-4"><%= exam.description %></p>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="fact-box">
+            <h2 class="h6">Eligibility</h2>
+            <p class="small mb-0"><%= exam.eligibility %></p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="fact-box">
+            <h2 class="h6">Exam pattern</h2>
+            <p class="small mb-0"><%= exam.exam_pattern %></p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="fact-box">
+            <h2 class="h6">Syllabus summary</h2>
+            <p class="small mb-0"><%= exam.syllabus_summary %></p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="fact-box">
+            <h2 class="h6">Difficulty</h2>
+            <p class="small mb-0"><%= exam.difficulty_level %></p>
+          </div>
+        </div>
+      </div>
+
+      <% if (exam.demo_note) { %>
+        <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i><%= exam.demo_note %></p>
+      <% } %>
+    </div>
+
+    <% if (branches.length > 1) { %>
+      <div class="mt-4">
+        <h2 class="h6 mb-2">Branch</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <% branches.forEach(function (item) { %>
+            <a href="/exams/<%= exam.slug %>?branch=<%= item.code %>"
+               class="btn btn-sm <%= branch && branch.code === item.code ? 'btn-primary' : 'btn-outline-secondary' %>">
+              <%= item.code %>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="mt-4">
+      <h2 class="h5 mb-1">
+        Syllabus
+        <% if (branch) { %><span class="text-muted fw-normal">- <%= branch.name %></span><% } %>
+      </h2>
+      <p class="small text-muted"><%= subjects.length %> subjects, broken down to subtopic level.</p>
+
+      <div class="accordion" id="syllabusAccordion">
+        <% subjects.forEach(function (subject, index) { %>
+          <div class="accordion-item">
+            <h3 class="accordion-header" id="heading-<%= index %>">
+              <button class="accordion-button <%= index === 0 ? '' : 'collapsed' %>" type="button"
+                      data-bs-toggle="collapse" data-bs-target="#collapse-<%= index %>"
+                      aria-expanded="<%= index === 0 ? 'true' : 'false' %>" aria-controls="collapse-<%= index %>">
+                <span class="fw-semibold"><%= subject.name %></span>
+                <span class="badge badge-slate-soft ms-2"><%= subject.weightage_percent %>%</span>
+              </button>
+            </h3>
+            <div id="collapse-<%= index %>" class="accordion-collapse collapse <%= index === 0 ? 'show' : '' %>"
+                 aria-labelledby="heading-<%= index %>" data-bs-parent="#syllabusAccordion">
+              <div class="accordion-body">
+                <ul class="topic-tree">
+                  <% subject.topics.forEach(function (topic) { %>
+                    <li>
+                      <span class="fw-semibold"><%= topic.name %></span>
+                      <span class="small text-muted">
+                        &middot; <%= topic.difficulty %> &middot; ~<%= topic.est_hours %> h
+                      </span>
+                      <% if (topic.subtopics.length) { %>
+                        <ul>
+                          <% topic.subtopics.forEach(function (subtopic) { %>
+                            <li><%= subtopic.name %></li>
+                          <% }); %>
+                        </ul>
+                      <% } %>
+                    </li>
+                  <% }); %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

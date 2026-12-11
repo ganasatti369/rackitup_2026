@@ -1,0 +1,23 @@
+<div class="wizard-rail mb-4">
+  <ol class="wizard-steps">
+    <%
+      var steps = [
+        { n: 1, label: 'Personalise' },
+        { n: 2, label: 'Exams' },
+        { n: 3, label: 'Compare' },
+        { n: 4, label: 'Roadmap' },
+        { n: 5, label: 'Begin' }
+      ];
+    %>
+    <% steps.forEach(function (s) { %>
+      <li class="wizard-step <%= step === s.n ? 'is-current' : (step > s.n ? 'is-done' : '') %>">
+        <span class="dot"><% if (step > s.n) { %><i class="bi bi-check-lg"></i><% } else { %><%= s.n %><% } %></span>
+        <span class="label"><%= s.label %></span>
+      </li>
+    <% }); %>
+  </ol>
+  <div class="wizard-mobile-label">Step <%= step %> of 5</div>
+  <div class="progress wizard-bar" role="progressbar" aria-valuenow="<%= step %>" aria-valuemin="1" aria-valuemax="5">
+    <div class="progress-bar" style="width: <%= (step / 5) * 100 %>%"></div>
+  </div>
+</div>

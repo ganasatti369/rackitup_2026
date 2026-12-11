@@ -1,0 +1,51 @@
+<%- include('../partials/head', { title: title }) %>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <%- include('../partials/wizard-progress', { step: step }) %>
+
+        <div class="wizard-card text-center">
+          <span class="eyebrow">Step 5 of 5</span>
+          <h1 class="h3 mt-2 mb-2">Are you ready to begin?</h1>
+          <p class="text-muted">
+            Your roadmap for <strong><%= primary.exam_name %></strong>
+            <% if (primary.branch_code && primary.branch_code !== 'GEN') { %>(<%= primary.branch_code %>)<% } %>
+            is generated and ready. Starting makes it your live plan; nothing is locked either way.
+          </p>
+
+          <div class="ready-summary mt-4">
+            <div class="stat-row">
+              <div class="stat"><span class="stat-value"><%= plan.total_topics %></span><span class="stat-label">Topics</span></div>
+              <div class="stat"><span class="stat-value"><%= plan.total_weeks %></span><span class="stat-label">Weeks</span></div>
+              <div class="stat"><span class="stat-value"><%= plan.milestones %></span><span class="stat-label">Milestones</span></div>
+              <div class="stat"><span class="stat-value"><%= Math.round(plan.feasibility * 100) %>%</span><span class="stat-label">Fit</span></div>
+            </div>
+            <p class="small text-muted mb-0 mt-3">
+              <%= plan.start_date %> &rarr; <%= plan.end_date %> at <%= plan.daily_study_hours %> h/day
+              &middot; <%= plan.current_level %> level
+            </p>
+          </div>
+
+          <form method="post" action="/onboarding/step-5" class="mt-4">
+            <%- include('../partials/csrf-field') %>
+            <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+              <button type="submit" name="action" value="start" class="btn btn-primary btn-lg px-4">
+                Yes, let&rsquo;s start!
+              </button>
+              <button type="submit" name="action" value="later" class="btn btn-outline-secondary btn-lg px-4">
+                Not now
+              </button>
+            </div>
+            <p class="small text-muted mt-3 mb-0">
+              &ldquo;Not now&rdquo; keeps your progress and returns you here next time.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
