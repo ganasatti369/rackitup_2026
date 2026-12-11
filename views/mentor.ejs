@@ -14,7 +14,12 @@
           <% } %>
         </p>
       </div>
-      <span class="badge badge-primary-soft"><i class="bi bi-stars me-1"></i>Offline, rule-based</span>
+      <span class="badge <%= answerSource === 'ai' ? 'badge-success-soft' : 'badge-primary-soft' %>" role="status">
+        <i class="bi <%= answerSource === 'ai' ? 'bi-lightning-charge' : 'bi-book' %> me-1"></i>
+        <% if (answerSource === 'ai') { %>Live Adaption AI
+        <% } else if (reply) { %>Offline Tutor Mode
+        <% } else { %>Mentor ready<% } %>
+      </span>
     </div>
 
     <div class="row g-3">
@@ -52,23 +57,53 @@
       <h2 class="h6 mb-3">Ask the mentor</h2>
       <form method="post" action="/mentor/ask" class="row g-2 align-items-end">
         <%- include('partials/csrf-field') %>
-        <div class="col-sm-8">
+        <div class="col-sm-6">
           <label class="form-label" for="mentorQuestion">What do you want help with?</label>
           <input class="form-control" id="mentorQuestion" name="question" maxlength="400"
                  placeholder="e.g. what should I study next, or where am I weak?"
                  value="<%= asked || '' %>">
         </div>
-        <div class="col-sm-4 d-grid">
+        <div class="col-sm-3">
+          <label class="form-label" for="mentorSubject">Subject for this doubt</label>
+          <select class="form-select" id="mentorSubject" name="subjectId">
+            <option value="">Detect from my question</option>
+            <% subjects.forEach(function (subject) { %>
+              <option value="<%= subject.id %>"><%= subject.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-sm-3 d-grid">
           <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Ask</button>
         </div>
       </form>
+      <p class="small text-muted mt-2 mb-0">
+        Daily doubts used: <%= usage %><% if (usageLimit) { %>/<%= usageLimit %><% } %>.
+        Free subjects include 5 per day; an active subject package includes 50.
+      </p>
 
       <% if (reply) { %>
         <div class="mentor-reply mt-3">
           <div class="mentor-q"><span class="small text-muted">You asked:</span> <%= asked %></div>
           <div class="mentor-a">
             <span class="mentor-avatar"><i class="bi bi-stars"></i></span>
-            <p class="mb-0"><%= reply %></p>
+            <div>
+              <div class="mentor-response">
+                <% (replyBlocks || []).forEach(function (block) { %>
+                  <% if (block.type === 'heading') { %>
+                    <h3 class="h6 mt-3 mb-2"><%= block.text %></h3>
+                  <% } else if (block.type === 'list') { %>
+                    <ul class="mb-3">
+                      <% block.items.forEach(function (item) { %><li><%= item %></li><% }); %>
+                    </ul>
+                  <% } else if (block.type === 'formula') { %>
+                    <div class="mentor-formula"><code><%= block.text %></code></div>
+                  <% } else { %>
+                    <p class="mb-2"><%= block.text %></p>
+                  <% } %>
+                <% }); %>
+              </div>
+              <span class="small text-muted"><%= answerSource === 'ai' ? 'Answered by Live Adaption AI' : 'Answered by Offline Tutor Mode' %></span>
+            </div>
           </div>
         </div>
       <% } %>

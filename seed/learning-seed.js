@@ -2,6 +2,8 @@
 const db = require('../db');
 const { slugify } = require('../utils/slugify');
 const content = require('./learning-content');
+const noteContent = require('./learning-note-content');
+const noteExpansions = require('./learning-note-expansions');
 
 const findBranch = db.prepare(
   "SELECT b.* FROM exam_branches b JOIN exams e ON e.id = b.exam_id WHERE e.slug = 'gate' AND b.code = ?"
@@ -14,10 +16,11 @@ const insertLesson = db.prepare(
    VALUES (?, ?, ?, ?, ?, ?, ?)`
 );
 const insertNote = db.prepare(
-  `INSERT INTO notes (topic_id, title, summary, body, is_premium, order_index) VALUES (?, ?, ?, ?, ?, ?)`
+  `INSERT INTO notes (topic_id, title, summary, body, is_premium, is_verified, order_index)
+   VALUES (?, ?, ?, ?, ?, ?, ?)`
 );
 const insertFormula = db.prepare(
-  'INSERT INTO formulas (topic_id, title, latex, note, order_index) VALUES (?, ?, ?, ?, ?)'
+  'INSERT INTO formulas (topic_id, title, latex, note, is_verified, order_index) VALUES (?, ?, ?, ?, ?, ?)'
 );
 const insertQuestion = db.prepare(
   `INSERT INTO questions
@@ -75,11 +78,15 @@ function seedBranchContent(examId, branch, branchContent) {
       }
 
       (topicContent.lessons || []).forEach((lesson, index) => {
+        const youtubeId = lesson.youtubeId;
+        if (typeof youtubeId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(youtubeId)) {
+          throw new Error(`Missing or invalid YouTube video ID for lesson "${lesson.title}"`);
+        }
         insertLesson.run(
           topic.id,
           lesson.title,
           lesson.description || '',
-          lesson.youtubeId || null,
+          youtubeId,
           lesson.minutes || 12,
           index + 1,
           1
@@ -88,12 +95,32 @@ function seedBranchContent(examId, branch, branchContent) {
       });
 
       (topicContent.notes || []).forEach((note, index) => {
+        const baseSections = noteContent[note.title];
+        const expansion = noteExpansions[note.title];
+        if (!baseSections || !expansion) {
+          throw new Error(`Missing structured note content for "${note.title}"`);
+        }
+        const formulas = (topicContent.formulas || []).map((formula) => ({
+          title: formula.title,
+          latex: formula.latex,
+          note: formula.note || ''
+        }));
+        const examples = [baseSections.workedExample, expansion.secondSolvedExample];
+        const sections = {
+          ...baseSections,
+          coreConcepts: expansion.coreConcepts,
+          essentialFormulas: formulas,
+          solvedExamples: examples,
+          examTraps: baseSections.commonMistakes,
+          revisionChecklist: expansion.revisionChecklist
+        };
         insertNote.run(
           topic.id,
           note.title,
-          note.summary || '',
-          note.body || '',
+          sections.overview,
+          JSON.stringify(sections),
           note.premium ? 1 : 0,
+          note.verified === false ? 0 : 1,
           index + 1
         );
         totals.notes += 1;
@@ -101,7 +128,14 @@ function seedBranchContent(examId, branch, branchContent) {
       });
 
       (topicContent.formulas || []).forEach((formula, index) => {
-        insertFormula.run(topic.id, formula.title, formula.latex, formula.note || '', index + 1);
+        insertFormula.run(
+          topic.id,
+          formula.title,
+          formula.latex,
+          formula.note || '',
+          formula.verified === false ? 0 : 1,
+          index + 1
+        );
         totals.formulas += 1;
       });
 
@@ -132,7 +166,7 @@ function seedBranchContent(examId, branch, branchContent) {
         subject.id,
         `${subject.name} package`,
         100,
-        90,
+        180,
         `Full long notes, worked examples and formula sheets for ${subject.name}.`
       );
       totals.subjectsWithNotes += 1;

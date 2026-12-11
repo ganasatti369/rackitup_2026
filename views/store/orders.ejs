@@ -1,0 +1,37 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="eyebrow">Study Store</span><h1 class="h3 mt-2 mb-0">My orders</h1></div>
+      <a class="btn btn-outline-secondary" href="/store">Browse store</a>
+    </div>
+    <% if (!orders.length) { %>
+      <div class="empty-state"><p class="mb-3">No store orders yet.</p><a class="btn btn-primary" href="/store">Visit the Study Store</a></div>
+    <% } else { %>
+      <div class="row g-3">
+        <% orders.forEach(function (order) { %>
+          <div class="col-lg-6">
+            <article class="panel h-100">
+              <div class="d-flex justify-content-between gap-2">
+                <h2 class="h6">Order #<%= order.id %></h2>
+                <span class="badge text-bg-<%= order.payment_status === 'paid' ? 'success' : 'warning' %>"><%= order.payment_status %></span>
+              </div>
+              <p class="small text-muted">Placed <%= order.prettyDate %> &middot; ₹<%= order.total_amount_inr %> &middot; Fulfilment: <%= order.status %></p>
+              <ul class="small mb-0">
+                <% order.items.forEach(function (item) { %>
+                  <li>
+                    <%= item.title %> × <%= item.quantity %>
+                    <% if (order.payment_status === 'paid' && item.product_type === 'digital_pdf') { %>
+                      &mdash; <a href="/store/download/<%= item.product_id %>">Download PDF</a>
+                    <% } %>
+                  </li>
+                <% }); %>
+              </ul>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

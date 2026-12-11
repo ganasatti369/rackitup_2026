@@ -1,0 +1,81 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <span class="eyebrow">Study Store</span>
+        <h1 class="h3 mt-2 mb-1">Resources for your preparation</h1>
+        <p class="text-muted mb-0">
+          Recommended for <%= context.exam ? context.exam.name : 'your exam' %>
+          <% if (context.branch) { %> &middot; <%= context.branch.name %><% } %>
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="/store/orders">My orders</a>
+        <a class="btn btn-primary" href="/store/cart"><i class="bi bi-bag me-1"></i>Cart (<%= cartCount %>)</a>
+      </div>
+    </div>
+
+    <% if (catalogSource === 'open_library') { %>
+      <p class="small text-muted mb-3"><i class="bi bi-globe2 me-1"></i>Live catalog details from Open Library. Reference-book prices are guide prices; check the linked listing for edition and availability.</p>
+    <% } else { %>
+      <div class="alert alert-light border small mb-3" role="status">
+        Live book listings are temporarily unavailable. Showing ExamPath's permanent reference-book catalog.
+      </div>
+    <% } %>
+
+    <% if (!products.length) { %>
+      <div class="empty-state"><h2 class="h5">No matching products yet</h2><p class="text-muted mb-0">Check back as new study resources are published.</p></div>
+    <% } else { %>
+      <div class="row g-3">
+        <% products.forEach(function (product) { %>
+          <div class="col-md-6 col-xl-4">
+            <article class="panel h-100 d-flex flex-column" id="book-<%= product.id %>">
+              <% if (product.cover_image) { %>
+                <img class="img-fluid rounded mb-3" src="<%= product.cover_image %>" alt="Cover for <%= product.title %>" loading="lazy">
+              <% } else { %>
+                <div class="module-icon"><i class="bi <%= product.product_type === 'physical_book' ? 'bi-book' : 'bi-file-earmark-pdf' %>"></i></div>
+              <% } %>
+              <span class="small text-uppercase text-muted"><%= product.source === 'open_library' ? 'Open Library listing' : (product.external_url ? 'Reference book' : (product.product_type === 'physical_book' ? 'Physical book' : 'Digital PDF')) %></span>
+              <h2 class="h5 mt-1"><%= product.title %></h2>
+              <% if (product.author) { %><p class="small text-muted mb-2">By <%= product.author %></p><% } %>
+              <% if (product.edition) { %><p class="small text-muted mb-2"><%= product.edition %></p><% } %>
+              <% if (product.isbn) { %><p class="small text-muted mb-2">ISBN <%= product.isbn %></p><% } %>
+              <% if (product.source === 'open_library' && (product.publisher || product.page_count)) { %>
+                <p class="small text-muted mb-2">
+                  <% if (product.publisher) { %><%= product.publisher %><% } %>
+                  <% if (product.publisher && product.page_count) { %> &middot; <% } %>
+                  <% if (product.page_count) { %><%= product.page_count %> pages<% } %>
+                </p>
+              <% } %>
+              <p class="small flex-grow-1"><%= product.description %></p>
+              <% if (product.product_type === 'digital_pdf') { %>
+                <div class="alert alert-light border small"><strong>Preview</strong><br><%= product.preview_snippet %></div>
+              <% } %>
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <strong>
+                  <% if (product.included) { %>Included with package
+                  <% } else if (product.price_is_estimate) { %>Approx. ₹<%= product.price_inr %>
+                  <% } else { %>₹<%= product.price_inr %><% } %>
+                </strong>
+                <% if (product.external_url) { %>
+                  <a class="btn btn-sm btn-outline-primary" href="<%= product.external_url %>" target="_blank" rel="noopener noreferrer">View reference</a>
+                <% } else if (product.product_type === 'digital_pdf' && (product.included || product.purchased)) { %>
+                  <a class="btn btn-sm btn-success" href="/store/download/<%= product.id %>">Download PDF</a>
+                <% } else { %>
+                  <form method="post" action="/store/cart/add">
+                    <%- include('../partials/csrf-field') %>
+                    <input type="hidden" name="productId" value="<%= product.id %>">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Add to cart</button>
+                  </form>
+                <% } %>
+              </div>
+              <% if (product.subject_name) { %><span class="small text-muted mt-2">For <%= product.subject_name %></span><% } %>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

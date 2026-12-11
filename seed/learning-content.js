@@ -18,30 +18,35 @@ const ECE = {
       lessons: [
         {
           title: 'Introduction to Matrices',
+          youtubeId: 'Bl7Lm6EnX6Y',
           minutes: 11,
           description:
             'Order, elements and notation. How a matrix stores a linear system and what row and column operations mean geometrically.'
         },
         {
           title: 'Types of Matrices',
+          youtubeId: 'TLRiju0jFEI',
           minutes: 9,
           description:
             'Square, diagonal, triangular, symmetric, skew-symmetric, orthogonal and idempotent matrices with the property each one gives you for free.'
         },
         {
           title: 'Rank of a Matrix',
+          youtubeId: 'F7nmfBJqqFw',
           minutes: 14,
           description:
             'Rank as the number of linearly independent rows, how elementary operations preserve it, and the echelon-form shortcut used in the exam.'
         },
         {
           title: 'System of Linear Equations',
+          youtubeId: 'TLRiju0jFEI',
           minutes: 13,
           description:
             'Consistency conditions using rank, the difference between unique, infinite and no solution, and homogeneous systems.'
         },
         {
           title: 'Eigenvalues and Eigenvectors',
+          youtubeId: 'UdNk2ZDmPEA',
           minutes: 16,
           description:
             'Characteristic equation, the trace and determinant shortcuts, and why triangular matrices hand you their eigenvalues.'
@@ -50,73 +55,11 @@ const ECE = {
       notes: [
         {
           title: 'Matrices: definitions and core properties',
-          summary: 'Free preview: order, special matrices and the properties GATE asks about most.',
           premium: false,
-          body: `
-<h2>1. Definition</h2>
-<p>A matrix is a rectangular arrangement of <em>mn</em> numbers in <em>m</em> rows and <em>n</em> columns. Its order is written <em>m &times; n</em>. A matrix with <em>m = n</em> is square, and only square matrices have determinants and eigenvalues.</p>
-<pre class="note-diagram">        n columns
-      +---+---+---+
- m    | 1 | 2 | 3 |   row 1
- rows | 4 | 5 | 6 |   row 2
-      +---+---+---+</pre>
-
-<h2>2. Special matrices and what each one buys you</h2>
-<table>
-  <thead><tr><th>Type</th><th>Condition</th><th>Property worth memorising</th></tr></thead>
-  <tbody>
-    <tr><td>Diagonal</td><td>a<sub>ij</sub> = 0 for i &ne; j</td><td>Eigenvalues are the diagonal entries</td></tr>
-    <tr><td>Triangular</td><td>All entries above or below the diagonal are 0</td><td>Determinant = product of diagonal entries</td></tr>
-    <tr><td>Symmetric</td><td>A<sup>T</sup> = A</td><td>All eigenvalues are real</td></tr>
-    <tr><td>Skew-symmetric</td><td>A<sup>T</sup> = &minus;A</td><td>Diagonal entries are 0, eigenvalues are purely imaginary</td></tr>
-    <tr><td>Orthogonal</td><td>A<sup>T</sup>A = I</td><td>det(A) = &plusmn;1 and A<sup>&minus;1</sup> = A<sup>T</sup></td></tr>
-    <tr><td>Idempotent</td><td>A<sup>2</sup> = A</td><td>Eigenvalues are only 0 or 1</td></tr>
-  </tbody>
-</table>
-
-<h2>3. Determinant</h2>
-<p>For a 2&times;2 matrix the determinant is <em>ad &minus; bc</em>. For a 3&times;3 matrix expand along any row or column using cofactors. Two facts do most of the work in the exam:</p>
-<ul>
-  <li>If any row or column is a linear combination of the others, det(A) = 0.</li>
-  <li>det(AB) = det(A)det(B), and det(A<sup>T</sup>) = det(A).</li>
-</ul>
-
-<div class="callout"><strong>Exam habit:</strong> before expanding a 3&times;3 determinant by hand, look for a row you can turn into zeros with one subtraction. It usually saves a full minute.</div>
-`,
         },
         {
           title: 'Rank, consistency and eigenvalues (long notes)',
-          summary: 'Package notes: echelon form, the consistency theorem, characteristic equation and worked eigenvalue examples.',
           premium: true,
-          body: `
-<h2>1. Rank</h2>
-<p>The rank of a matrix is the number of linearly independent rows, which equals the number of linearly independent columns, and equals the number of non-zero rows in its row echelon form.</p>
-<p>For an <em>m &times; n</em> matrix A, rank(A) &le; min(m, n). If rank(A) = min(m, n) the matrix has full rank.</p>
-
-<h2>2. Consistency of A x = b</h2>
-<p>Form the augmented matrix [A | b] and reduce it. Then:</p>
-<ul>
-  <li><strong>rank(A) = rank([A|b]) = n</strong> &rarr; exactly one solution.</li>
-  <li><strong>rank(A) = rank([A|b]) &lt; n</strong> &rarr; infinitely many solutions, with (n &minus; rank) free variables.</li>
-  <li><strong>rank(A) &lt; rank([A|b])</strong> &rarr; no solution.</li>
-</ul>
-<p>A homogeneous system A x = 0 is always consistent, because x = 0 works. It has a non-trivial solution exactly when rank(A) &lt; n.</p>
-
-<h2>3. Characteristic equation</h2>
-<p>Eigenvalues solve det(A &minus; &lambda;I) = 0. For a 2&times;2 matrix this is</p>
-<div class="formula-inline">&lambda;&sup2; &minus; (trace A)&lambda; + det(A) = 0</div>
-<p>so the eigenvalues sum to the trace and multiply to the determinant. Both hold for any size: the sum of all eigenvalues equals the trace, and their product equals the determinant.</p>
-
-<h2>4. Worked example</h2>
-<p>Let A = [[4, 1], [2, 3]]. Trace = 7, determinant = 12 &minus; 2 = 10.</p>
-<div class="formula-inline">&lambda;&sup2; &minus; 7&lambda; + 10 = 0 &rArr; (&lambda; &minus; 5)(&lambda; &minus; 2) = 0 &rArr; &lambda; = 5, 2</div>
-<p>Check: 5 + 2 = 7 = trace, and 5 &times; 2 = 10 = determinant. If an answer violates either relation, the arithmetic is wrong.</p>
-
-<h2>5. Triangular shortcut</h2>
-<p>If A is triangular, det(A &minus; &lambda;I) is the product of (a<sub>ii</sub> &minus; &lambda;), so the eigenvalues are exactly the diagonal entries. This single fact answers a large share of GATE linear algebra questions in seconds.</p>
-
-<div class="callout"><strong>Derivation to remember:</strong> A x = &lambda; x &rArr; (A &minus; &lambda;I)x = 0 has a non-zero solution only when A &minus; &lambda;I is singular, i.e. det(A &minus; &lambda;I) = 0. That is where the characteristic equation comes from.</div>
-`,
         }
       ],
       formulas: [
@@ -190,12 +133,14 @@ const ECE = {
       lessons: [
         {
           title: 'Limits, Continuity and Differentiability',
+          youtubeId: 'LA1RvvtxUxQ',
           minutes: 12,
           description:
             'Standard limits, L Hopital rule and the conditions that make a piecewise function continuous at a join point.'
         },
         {
           title: 'Maxima and Minima',
+          youtubeId: 'sZmSqJdoP5g',
           minutes: 10,
           description:
             'First and second derivative tests, and how a single-variable optimisation question is set in the exam.'
@@ -204,33 +149,7 @@ const ECE = {
       notes: [
         {
           title: 'Limits and extrema: the exam version',
-          summary: 'Package notes: standard limits, L Hopital rule and the second derivative test with worked examples.',
           premium: true,
-          body: `
-<h2>1. Standard limits</h2>
-<ul>
-  <li>lim<sub>x&rarr;0</sub> (sin x)/x = 1</li>
-  <li>lim<sub>x&rarr;0</sub> (1 &minus; cos x)/x&sup2; = 1/2</li>
-  <li>lim<sub>x&rarr;0</sub> (e<sup>x</sup> &minus; 1)/x = 1</li>
-  <li>lim<sub>x&rarr;0</sub> (1 + x)<sup>1/x</sup> = e</li>
-</ul>
-
-<h2>2. L Hopital rule</h2>
-<p>If a limit has the form 0/0 or &infin;/&infin;, differentiate numerator and denominator separately and retry. Apply it repeatedly while the indeterminate form survives.</p>
-<div class="formula-inline">lim<sub>x&rarr;a</sub> f(x)/g(x) = lim<sub>x&rarr;a</sub> f&prime;(x)/g&prime;(x)</div>
-
-<h2>3. Maxima and minima, one variable</h2>
-<p>Solve f&prime;(x) = 0 for the stationary points, then classify with f&prime;&prime;:</p>
-<ul>
-  <li>f&prime;&prime;(x) &gt; 0 &rarr; local minimum</li>
-  <li>f&prime;&prime;(x) &lt; 0 &rarr; local maximum</li>
-  <li>f&prime;&prime;(x) = 0 &rarr; inconclusive, test a sign change</li>
-</ul>
-
-<h2>4. Worked example</h2>
-<p>f(x) = x&sup2; &minus; 4x + 7. Then f&prime;(x) = 2x &minus; 4 = 0 gives x = 2, and f&prime;&prime;(x) = 2 &gt; 0, so it is a minimum. The value is f(2) = 4 &minus; 8 + 7 = 3.</p>
-<div class="callout"><strong>Shortcut:</strong> for a quadratic ax&sup2; + bx + c the extremum sits at x = &minus;b/2a. Use it and skip the derivative entirely.</div>
-`,
         }
       ],
       formulas: [
@@ -269,12 +188,14 @@ const ECE = {
       lessons: [
         {
           title: 'Laplace Transform Basics',
+          youtubeId: '1wWiA0l2GQk',
           minutes: 13,
           description:
             'Definition, region of convergence and the transform pairs that cover almost every exam question.'
         },
         {
           title: 'Fourier and z-Transform Overview',
+          youtubeId: 'rCw-FVegWJA',
           minutes: 12,
           description:
             'How the three transforms relate, and when the z-transform region of convergence decides stability.'
@@ -283,33 +204,7 @@ const ECE = {
       notes: [
         {
           title: 'Transforms: pairs, properties and ROC',
-          summary: 'Package notes: Laplace and z-transform pairs, shifting properties and the ROC stability rule.',
           premium: true,
-          body: `
-<h2>1. Laplace transform</h2>
-<div class="formula-inline">X(s) = &int;<sub>0</sub><sup>&infin;</sup> x(t) e<sup>&minus;st</sup> dt</div>
-<p>It converts a differential equation into an algebraic one, which is why circuits questions are almost always easier in the s-domain.</p>
-
-<h2>2. Pairs worth memorising</h2>
-<table>
-  <thead><tr><th>x(t)</th><th>X(s)</th></tr></thead>
-  <tbody>
-    <tr><td>&delta;(t)</td><td>1</td></tr>
-    <tr><td>u(t)</td><td>1/s</td></tr>
-    <tr><td>t u(t)</td><td>1/s&sup2;</td></tr>
-    <tr><td>e<sup>&minus;at</sup> u(t)</td><td>1/(s + a)</td></tr>
-    <tr><td>sin(&omega;t) u(t)</td><td>&omega;/(s&sup2; + &omega;&sup2;)</td></tr>
-  </tbody>
-</table>
-
-<h2>3. z-transform and stability</h2>
-<p>For a causal system, stability requires every pole of X(z) to lie strictly inside the unit circle, |z| &lt; 1. For a causal continuous-time system, stability requires every pole of X(s) to lie in the open left half plane, Re(s) &lt; 0.</p>
-
-<h2>4. Property to remember</h2>
-<div class="formula-inline">L{ x(t &minus; t<sub>0</sub>) } = e<sup>&minus;s t<sub>0</sub></sup> X(s)</div>
-<p>Time delay becomes a multiplication by an exponential. Frequency shift works the other way: multiplying by e<sup>at</sup> shifts the s-domain variable.</p>
-<div class="callout"><strong>Common trap:</strong> the ROC is not optional. Two different time signals can share the same algebraic expression for X(s) and differ only in their region of convergence.</div>
-`,
         }
       ],
       formulas: [
@@ -349,12 +244,14 @@ const ECE = {
       lessons: [
         {
           title: 'Diode Equation and V-I Characteristic',
+          youtubeId: '_vKeaPHXF9U',
           minutes: 12,
           description:
             'The exponential diode law, thermal voltage and how the curve behaves in forward and reverse bias.'
         },
         {
           title: 'Junction Capacitance and Breakdown',
+          youtubeId: 'EzlSafjMltc',
           minutes: 11,
           description:
             'Depletion capacitance, diffusion capacitance and the difference between Zener and avalanche breakdown.'
@@ -363,27 +260,7 @@ const ECE = {
       notes: [
         {
           title: 'PN junction: built-in potential and the diode law',
-          summary: 'Free preview: the diode equation, thermal voltage and how the built-in potential is derived.',
           premium: false,
-          body: `
-<h2>1. The diode equation</h2>
-<div class="formula-inline">I = I<sub>s</sub> ( e<sup>V / V<sub>T</sub></sup> &minus; 1 )</div>
-<p>I<sub>s</sub> is the reverse saturation current, V is the applied voltage and V<sub>T</sub> is the thermal voltage.</p>
-<div class="formula-inline">V<sub>T</sub> = kT / q &asymp; 26 mV at 300 K</div>
-
-<h2>2. Built-in potential</h2>
-<div class="formula-inline">V<sub>bi</sub> = V<sub>T</sub> ln( N<sub>A</sub> N<sub>D</sub> / n<sub>i</sub>&sup2; )</div>
-<p>With N<sub>A</sub> = 10<sup>17</sup> cm<sup>&minus;3</sup>, N<sub>D</sub> = 10<sup>15</sup> cm<sup>&minus;3</sup> and n<sub>i</sub> = 1.5 &times; 10<sup>10</sup> cm<sup>&minus;3</sup>, the ratio is about 4.4 &times; 10<sup>11</sup> and ln of that is about 26.8, giving V<sub>bi</sub> &asymp; 0.70 V.</p>
-
-<h2>3. Depletion width</h2>
-<pre class="note-diagram">   p region        depletion        n region
-  [holes]   |  -  -  +  +  |        [electrons]
-            |&larr;   W   &rarr;|
-</pre>
-<p>The depletion region is wider on the lightly doped side. That asymmetry is the reason a p+n junction sits almost entirely in the n region.</p>
-
-<div class="callout"><strong>Exam habit:</strong> in forward bias at 0.7 V the exponential term dominates completely, so the &minus;1 in the diode equation can be dropped. In reverse bias the same term vanishes and I &asymp; &minus;I<sub>s</sub>.</div>
-`,
         }
       ],
       formulas: [
@@ -422,12 +299,14 @@ const ECE = {
       lessons: [
         {
           title: 'Ideal Op-Amp and the Inverting Amplifier',
+          youtubeId: 'AuZ00cQ0UrE',
           minutes: 12,
           description:
             'Virtual short, virtual ground and the gain derivation for the inverting configuration.'
         },
         {
           title: 'Non-inverting, Summing and Comparator Circuits',
+          youtubeId: 'jsKSfaFQ4d4',
           minutes: 14,
           description:
             'The non-inverting gain, weighted summers and why an op-amp with no feedback becomes a comparator.'
@@ -436,39 +315,7 @@ const ECE = {
       notes: [
         {
           title: 'Op-amp configurations and gain derivations',
-          summary: 'Package notes: virtual short, inverting and non-inverting gains, and the summer and comparator cases.',
           premium: true,
-          body: `
-<h2>1. Ideal op-amp assumptions</h2>
-<ul>
-  <li>Infinite open-loop gain, so V<sub>+</sub> = V<sub>&minus;</sub> (virtual short) when negative feedback exists.</li>
-  <li>Infinite input impedance, so no current flows into the input terminals.</li>
-  <li>Zero output impedance.</li>
-</ul>
-
-<h2>2. Inverting amplifier</h2>
-<pre class="note-diagram">        R_f
-   +---[===]---+
-   |           |
-   |     |\    |
-Vin-+-[R_in]-|-\ |
-             |  >+--- Vout
-         +---|+/
-         |
-        GND</pre>
-<p>With the virtual ground at the inverting input, the current through R<sub>in</sub> equals the current through R<sub>f</sub>:</p>
-<div class="formula-inline">V<sub>out</sub> / V<sub>in</sub> = &minus; R<sub>f</sub> / R<sub>in</sub></div>
-<p>The negative sign is the phase inversion, not an error in the magnitude.</p>
-
-<h2>3. Non-inverting amplifier</h2>
-<div class="formula-inline">V<sub>out</sub> / V<sub>in</sub> = 1 + R<sub>f</sub> / R<sub>in</sub></div>
-<p>The gain can never fall below 1, which is why a buffer is the R<sub>f</sub> = 0 case.</p>
-
-<h2>4. Comparator</h2>
-<p>Remove the feedback and the op-amp saturates at &plusmn;V<sub>sat</sub>. The output is high when V<sub>+</sub> &gt; V<sub>&minus;</sub> and low otherwise. That is the whole circuit, and it is the basis of zero-crossing detectors.</p>
-
-<div class="callout"><strong>Derivation to remember:</strong> the inverting gain comes from KCL at the virtual ground node, not from a memorised formula. Write (V<sub>in</sub> &minus; 0)/R<sub>in</sub> + (V<sub>out</sub> &minus; 0)/R<sub>f</sub> = 0 and the gain falls out in one line.</div>
-`,
         }
       ],
       formulas: [
@@ -507,11 +354,13 @@ Vin-+-[R_in]-|-\ |
       lessons: [
         {
           title: 'Binary, Octal and Hexadecimal',
+          youtubeId: 'crSGS1uBSNQ',
           minutes: 9,
           description: 'Base conversion both directions, and the grouping trick between binary and hex.'
         },
         {
           title: 'Boolean Algebra and K-Maps',
+          youtubeId: 'FPrcIhqNPVo',
           minutes: 15,
           description: 'The identities worth knowing cold, and how a Karnaugh map turns them into a minimal expression.'
         }
@@ -519,31 +368,7 @@ Vin-+-[R_in]-|-\ |
       notes: [
         {
           title: 'Number systems and Boolean minimisation',
-          summary: 'Free preview: base conversion, the Boolean identities and K-map grouping rules.',
           premium: false,
-          body: `
-<h2>1. Base conversion</h2>
-<p>To convert from binary to hex, group bits in fours from the right. 1101 0111 is D7. To go the other way, expand each hex digit into four bits.</p>
-<pre class="note-diagram">binary   1101 0111
-group     D    7      ->  (D7)16  =  215 decimal</pre>
-
-<h2>2. Boolean identities</h2>
-<ul>
-  <li>A + A&prime; = 1 and A &middot; A&prime; = 0</li>
-  <li>A + AB = A and A + A&prime;B = A + B</li>
-  <li>De Morgan: (A + B)&prime; = A&prime;B&prime; and (AB)&prime; = A&prime; + B&prime;</li>
-</ul>
-
-<h2>3. K-map grouping rules</h2>
-<ul>
-  <li>Groups must be rectangular and contain 1, 2, 4, 8 ... cells.</li>
-  <li>Groups wrap around the edges of the map.</li>
-  <li>Every 1 must be covered by at least one group, and groups may overlap.</li>
-  <li>Bigger groups give smaller terms, so cover with the largest groups first.</li>
-</ul>
-
-<div class="callout"><strong>Exam habit:</strong> before drawing a K-map, check whether the function already simplifies by a Boolean identity. It is usually faster than filling sixteen cells.</div>
-`,
         }
       ],
       formulas: [
@@ -582,11 +407,13 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       lessons: [
         {
           title: 'Sampling and Quantisation',
+          youtubeId: 'iQaFDpiNOlA',
           minutes: 13,
           description: 'The Nyquist criterion, aliasing and how quantisation error sets the noise floor.'
         },
         {
           title: 'PCM, DPCM and BER',
+          youtubeId: 'YZJlbAcGoac',
           minutes: 14,
           description: 'Pulse code modulation chain, companding and the bit error rate of a matched filter receiver.'
         }
@@ -594,29 +421,7 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       notes: [
         {
           title: 'Sampling, quantisation and PCM',
-          summary: 'Package notes: Nyquist rate, SQNR, PCM bit rate and the BER expressions worth remembering.',
           premium: true,
-          body: `
-<h2>1. Sampling theorem</h2>
-<p>A signal bandlimited to f<sub>m</sub> can be reconstructed exactly if it is sampled at</p>
-<div class="formula-inline">f<sub>s</sub> &ge; 2 f<sub>m</sub></div>
-<p>The factor of two is the Nyquist rate. Sampling below it folds high frequencies onto low ones, which is aliasing.</p>
-
-<h2>2. Quantisation</h2>
-<p>With L levels and n bits per sample, L = 2<sup>n</sup>. For a uniformly quantised signal the signal to quantisation noise ratio is approximately</p>
-<div class="formula-inline">SQNR &asymp; 6.02 n + 1.76 dB</div>
-<p>That is why every extra bit buys about 6 dB.</p>
-
-<h2>3. PCM bit rate</h2>
-<div class="formula-inline">R<sub>b</sub> = n f<sub>s</sub> = n &middot; 2 f<sub>m</sub></div>
-<p>A 4 kHz voice channel sampled at 8 kHz with 8 bits per sample needs 64 kbit/s. That number is the whole telephone network in one line.</p>
-
-<h2>4. Bit error rate</h2>
-<div class="formula-inline">P<sub>b</sub> = Q( &radic;(2 E<sub>b</sub>/N<sub>0</sub>) )</div>
-<p>for coherent binary PSK, where Q is the Gaussian tail function.</p>
-
-<div class="callout"><strong>Exam habit:</strong> the Nyquist rate question is almost always a one-line answer. Read whether the question asks for the sampling rate (2f<sub>m</sub>) or the minimum number of samples in a stated interval.</div>
-`,
         }
       ],
       formulas: [
@@ -658,11 +463,13 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       lessons: [
         {
           title: 'Characteristic Impedance and Propagation',
+          youtubeId: 'R8U8JzoQtKI',
           minutes: 12,
           description: 'Where Z0 comes from, the phase velocity on a line and what a quarter-wave section does.'
         },
         {
           title: 'Reflection, VSWR and the Smith Chart',
+          youtubeId: 'X26nHbBRMjk',
           minutes: 15,
           description: 'Reflection coefficient, standing wave ratio and reading an impedance off the Smith chart.'
         }
@@ -670,33 +477,7 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       notes: [
         {
           title: 'Transmission lines: reflection and matching',
-          summary: 'Package notes: reflection coefficient, VSWR, quarter-wave matching and Smith chart reading.',
           premium: true,
-          body: `
-<h2>1. Characteristic impedance</h2>
-<div class="formula-inline">Z<sub>0</sub> = &radic;( L / C )</div>
-<p>For a lossless line Z<sub>0</sub> is real, so the impedance never depends on frequency and the line looks resistive.</p>
-
-<h2>2. Reflection coefficient</h2>
-<div class="formula-inline">&Gamma; = ( Z<sub>L</sub> &minus; Z<sub>0</sub> ) / ( Z<sub>L</sub> + Z<sub>0</sub> )</div>
-<p>Three cases carry most marks:</p>
-<ul>
-  <li>Z<sub>L</sub> = Z<sub>0</sub> &rarr; &Gamma; = 0, no reflection, the line is matched.</li>
-  <li>Z<sub>L</sub> = &infin; (open) &rarr; &Gamma; = +1.</li>
-  <li>Z<sub>L</sub> = 0 (short) &rarr; &Gamma; = &minus;1.</li>
-</ul>
-
-<h2>3. Standing wave ratio</h2>
-<div class="formula-inline">VSWR = ( 1 + |&Gamma;| ) / ( 1 &minus; |&Gamma;| )</div>
-<p>VSWR ranges from 1 for a matched line to infinity for a total reflection. It is a magnitude, so it never goes negative.</p>
-
-<h2>4. Quarter-wave transformer</h2>
-<p>A section of length &lambda;/4 transforms the load impedance to</p>
-<div class="formula-inline">Z<sub>in</sub> = Z<sub>0</sub>&sup2; / Z<sub>L</sub></div>
-<p>which is how a real load is matched to a line without a stub.</p>
-
-<div class="callout"><strong>Exam habit:</strong> the Smith chart question is usually faster by formula than by chart. Compute &Gamma; first, then VSWR, then decide whether the chart is even needed.</div>
-`,
         }
       ],
       formulas: [
@@ -738,6 +519,7 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       lessons: [
         {
           title: 'Percentages, Ratios and Averages',
+          youtubeId: '8rpW_jYynKo',
           minutes: 11,
           description: 'Successive percentage change, ratio chains and the weighted average shortcut.'
         }
@@ -745,25 +527,7 @@ group     D    7      ->  (D7)16  =  215 decimal</pre>
       notes: [
         {
           title: 'Percentages and averages: the fast methods',
-          summary: 'Free preview: successive change, ratio chaining and weighted averages without algebra.',
           premium: false,
-          body: `
-<h2>1. Successive percentage change</h2>
-<p>Two successive changes of a% and b% are not additive. The net change is</p>
-<div class="formula-inline">net = a + b + ab/100</div>
-<p>A 20% rise followed by a 20% fall gives 20 &minus; 20 &minus; 4 = &minus;4%, a net decrease of 4%.</p>
-
-<h2>2. Ratios</h2>
-<p>Keep every quantity in the same unit before forming the ratio, and reduce to the smallest integers. When two ratios share a term, match the shared term first.</p>
-
-<h2>3. Averages</h2>
-<p>Total = average &times; count. When one item is removed, subtract it from the total and divide by the new count.</p>
-<pre class="note-diagram">average of 5 numbers = 20  ->  total = 100
-remove 30                  ->  total = 70, count = 4
-new average = 70/4 = 17.5</pre>
-
-<div class="callout"><strong>Exam habit:</strong> the deviation method beats the formula. Assume a convenient base, track only the deviations, then add the base back at the end.</div>
-`,
         }
       ],
       formulas: [
@@ -806,30 +570,35 @@ const CSE = {
       lessons: [
         {
           title: 'Introduction to Matrices',
+          youtubeId: 'Bl7Lm6EnX6Y',
           minutes: 11,
           description:
             'Order, elements and notation. How a matrix stores a linear system and what row and column operations mean geometrically.'
         },
         {
           title: 'Types of Matrices',
+          youtubeId: 'TLRiju0jFEI',
           minutes: 9,
           description:
             'Square, diagonal, triangular, symmetric, skew-symmetric, orthogonal and idempotent matrices with the property each one gives you for free.'
         },
         {
           title: 'Rank of a Matrix',
+          youtubeId: 'F7nmfBJqqFw',
           minutes: 14,
           description:
             'Rank as the number of linearly independent rows, how elementary operations preserve it, and the echelon-form shortcut used in the exam.'
         },
         {
           title: 'System of Linear Equations',
+          youtubeId: 'TLRiju0jFEI',
           minutes: 13,
           description:
             'Consistency conditions using rank, the difference between unique, infinite and no solution, and homogeneous systems.'
         },
         {
           title: 'Eigenvalues and Eigenvectors',
+          youtubeId: 'UdNk2ZDmPEA',
           minutes: 16,
           description:
             'Characteristic equation, the trace and determinant shortcuts, and why triangular matrices hand you their eigenvalues.'
@@ -838,63 +607,11 @@ const CSE = {
       notes: [
         {
           title: 'Matrices: definitions and core properties',
-          summary: 'Free preview: order, special matrices and the properties GATE asks about most.',
           premium: false,
-          body: `
-<h2>1. Definition</h2>
-<p>A matrix is a rectangular arrangement of <em>mn</em> numbers in <em>m</em> rows and <em>n</em> columns. Its order is written <em>m &times; n</em>. Only square matrices have determinants and eigenvalues.</p>
-<pre class="note-diagram">        n columns
-      +---+---+---+
- m    | 1 | 2 | 3 |   row 1
- rows | 4 | 5 | 6 |   row 2
-      +---+---+---+</pre>
-
-<h2>2. Special matrices</h2>
-<table>
-  <thead><tr><th>Type</th><th>Condition</th><th>Property</th></tr></thead>
-  <tbody>
-    <tr><td>Diagonal</td><td>a<sub>ij</sub> = 0 for i &ne; j</td><td>Eigenvalues are the diagonal entries</td></tr>
-    <tr><td>Triangular</td><td>One triangle is all zeros</td><td>Determinant = product of the diagonal</td></tr>
-    <tr><td>Symmetric</td><td>A<sup>T</sup> = A</td><td>All eigenvalues are real</td></tr>
-    <tr><td>Orthogonal</td><td>A<sup>T</sup>A = I</td><td>det(A) = &plusmn;1</td></tr>
-  </tbody>
-</table>
-
-<h2>3. Determinant facts</h2>
-<ul>
-  <li>A repeated or dependent row makes det(A) = 0.</li>
-  <li>det(AB) = det(A)det(B).</li>
-  <li>det(A<sup>T</sup>) = det(A).</li>
-</ul>
-
-<div class="callout"><strong>Exam habit:</strong> a determinant question with a repeated row is a zero-determinant question. Scan for dependency before expanding.</div>
-`,
         },
         {
           title: 'Rank, consistency and eigenvalues (long notes)',
-          summary: 'Package notes: echelon form, the consistency theorem, characteristic equation and worked eigenvalue examples.',
           premium: true,
-          body: `
-<h2>1. Rank</h2>
-<p>Rank is the number of linearly independent rows, equal to the number of non-zero rows in row echelon form, and bounded by min(m, n).</p>
-
-<h2>2. Consistency of A x = b</h2>
-<ul>
-  <li>rank(A) = rank([A|b]) = n &rarr; exactly one solution.</li>
-  <li>rank(A) = rank([A|b]) &lt; n &rarr; infinitely many solutions with n &minus; rank free variables.</li>
-  <li>rank(A) &lt; rank([A|b]) &rarr; no solution.</li>
-</ul>
-<p>A homogeneous system is always consistent and has a non-trivial solution exactly when rank(A) &lt; n.</p>
-
-<h2>3. Characteristic equation and shortcuts</h2>
-<div class="formula-inline">&lambda;&sup2; &minus; (trace A)&lambda; + det(A) = 0</div>
-<p>The eigenvalues sum to the trace and multiply to the determinant for any size. For a triangular matrix they are simply the diagonal entries.</p>
-
-<h2>4. Worked example</h2>
-<p>A = [[4, 1], [2, 3]]: trace 7, determinant 10, so &lambda;&sup2; &minus; 7&lambda; + 10 = 0 and &lambda; = 5, 2.</p>
-
-<div class="callout"><strong>Derivation:</strong> A x = &lambda; x &rArr; (A &minus; &lambda;I) x = 0 has a non-zero solution only when det(A &minus; &lambda;I) = 0.</div>
-`,
         }
       ],
       formulas: [
@@ -969,11 +686,13 @@ const CSE = {
       lessons: [
         {
           title: 'Binary, Octal and Hexadecimal',
+          youtubeId: 'crSGS1uBSNQ',
           minutes: 10,
           description: 'Base conversion both ways and the four-bit grouping trick between binary and hex.'
         },
         {
           title: 'Signed Numbers and Floating Point',
+          youtubeId: 'yvdtwKF87Ts',
           minutes: 14,
           description: 'Sign-magnitude, ones and twos complement, range of each, and the IEEE 754 layout.'
         }
@@ -981,28 +700,7 @@ const CSE = {
       notes: [
         {
           title: 'Number representation: complements and IEEE 754',
-          summary: 'Free preview: twos complement, signed ranges and the IEEE 754 single precision layout.',
           premium: false,
-          body: `
-<h2>1. Unsigned range</h2>
-<p>An n-bit unsigned integer represents 0 to 2<sup>n</sup> &minus; 1, which is 2<sup>n</sup> distinct values. Eight bits give 0 to 255.</p>
-
-<h2>2. Twos complement</h2>
-<p>To negate a number, invert every bit and add 1. An n-bit twos complement integer spans</p>
-<div class="formula-inline">&minus;2<sup>n&minus;1</sup> &nbsp;to&nbsp; 2<sup>n&minus;1</sup> &minus; 1</div>
-<p>so eight bits cover &minus;128 to 127. There is one more negative value than positive, because zero occupies only one code.</p>
-<pre class="note-diagram">+5    = 0000 0101
-invert 1111 1010
-add 1  1111 1011  = -5</pre>
-
-<h2>3. IEEE 754 single precision</h2>
-<p>32 bits split as 1 sign bit, 8 exponent bits with a bias of 127, and 23 mantissa bits.</p>
-<pre class="note-diagram">[S][EEEEEEEE][MMMMMMMMMMMMMMMMMMMMMMM]
- 1     8                23</pre>
-<p>The value is (&minus;1)<sup>S</sup> &times; 1.M &times; 2<sup>E&minus;127</sup> for normalised numbers.</p>
-
-<div class="callout"><strong>Exam habit:</strong> the question is usually about range, not arithmetic. Remember &minus;2<sup>n&minus;1</sup> to 2<sup>n&minus;1</sup> &minus; 1 and you can answer without computing a single bit pattern.</div>
-`,
         }
       ],
       formulas: [
@@ -1043,11 +741,13 @@ add 1  1111 1011  = -5</pre>
       lessons: [
         {
           title: 'Cache Organisation and Mapping',
+          youtubeId: 'e8RCnG2ibJk',
           minutes: 14,
           description: 'Direct mapped, set associative and fully associative placement, plus the address split into tag, set and offset.'
         },
         {
           title: 'Replacement Policies and Average Access Time',
+          youtubeId: '7lxAfszjy68',
           minutes: 12,
           description: 'LRU and FIFO replacement, write policies, and the AMAT formula used in almost every cache question.'
         }
@@ -1055,32 +755,7 @@ add 1  1111 1011  = -5</pre>
       notes: [
         {
           title: 'Cache: mapping, AMAT and locality',
-          summary: 'Package notes: the three mapping schemes, AMAT derivation and a worked set-associative example.',
           premium: true,
-          body: `
-<h2>1. Why a hierarchy exists</h2>
-<p>Locality of reference means a small fast memory near the processor captures most accesses. The hierarchy is registers, L1, L2, L3, main memory and secondary storage, each larger and slower than the one before.</p>
-
-<h2>2. Mapping schemes</h2>
-<table>
-  <thead><tr><th>Scheme</th><th>Block can go to</th><th>Search cost</th></tr></thead>
-  <tbody>
-    <tr><td>Direct mapped</td><td>Exactly one line</td><td>One comparison</td></tr>
-    <tr><td>Set associative</td><td>Any line in one set</td><td>One comparison per way</td></tr>
-    <tr><td>Fully associative</td><td>Anywhere</td><td>Compare every tag</td></tr>
-  </tbody>
-</table>
-
-<h2>3. Address split</h2>
-<p>For a cache with S sets and block size B bytes, the offset is log<sub>2</sub>B bits and the set index is log<sub>2</sub>S bits. Everything left over is the tag.</p>
-<pre class="note-diagram">[ tag ][ set index ][ block offset ]</pre>
-
-<h2>4. Average memory access time</h2>
-<div class="formula-inline">AMAT = T<sub>hit</sub> + (1 &minus; h) &times; T<sub>miss penalty</sub></div>
-<p>where h is the hit ratio. A hit ratio of 0.9 with a 1 ns hit time and a 10 ns miss penalty gives AMAT = 1 + 0.1 &times; 10 = 2 ns. Do not double count the hit time inside the miss penalty.</p>
-
-<div class="callout"><strong>Common trap:</strong> AMAT already includes the hit time. Writing T<sub>hit</sub> + (1&minus;h)(T<sub>hit</sub> + T<sub>miss</sub>) double counts it and is the most frequent wrong answer in this topic.</div>
-`,
         }
       ],
       formulas: [
@@ -1121,11 +796,13 @@ add 1  1111 1011  = -5</pre>
       lessons: [
         {
           title: 'Tree Traversals',
+          youtubeId: '-b2lciNd2L4',
           minutes: 11,
           description: 'Preorder, inorder, postorder and level order, plus how to rebuild a tree from two traversals.'
         },
         {
           title: 'BST Operations and Heaps',
+          youtubeId: 'CwJgfGsyArA',
           minutes: 13,
           description: 'Search, insert and delete in a BST, the height bound, and the heap property with its array layout.'
         }
@@ -1133,32 +810,7 @@ add 1  1111 1011  = -5</pre>
       notes: [
         {
           title: 'Trees, BSTs and heaps',
-          summary: 'Package notes: traversal orders, BST height bounds, deletion cases and heap array indexing.',
           premium: true,
-          body: `
-<h2>1. Traversals</h2>
-<ul>
-  <li><strong>Inorder:</strong> left, root, right. On a BST this visits keys in ascending order.</li>
-  <li><strong>Preorder:</strong> root, left, right. Useful for copying a tree.</li>
-  <li><strong>Postorder:</strong> left, right, root. Useful for freeing a tree.</li>
-  <li><strong>Level order:</strong> breadth first using a queue.</li>
-</ul>
-
-<h2>2. Height and node bounds</h2>
-<div class="formula-inline">\\text{max nodes} = 2^{h} &minus; 1 \\quad \\text{min height} = \\lceil \\log_2(n+1) \\rceil</div>
-<p>for a binary tree of height h with the root at height 1.</p>
-
-<h2>3. BST deletion</h2>
-<p>Three cases: a leaf is removed directly; a node with one child is replaced by that child; a node with two children is replaced by its inorder successor (the smallest key in the right subtree) and that successor is then deleted.</p>
-
-<h2>4. Heap array layout</h2>
-<pre class="note-diagram">for index i (0-based):
-  parent       (i - 1) / 2
-  left child   2i + 1
-  right child  2i + 2</pre>
-
-<div class="callout"><strong>Exam habit:</strong> inorder of a BST is sorted by definition. Any question that gives you an inorder traversal of a BST and asks about order can be answered without drawing the tree.</div>
-`,
         }
       ],
       formulas: [
@@ -1197,11 +849,13 @@ add 1  1111 1011  = -5</pre>
       lessons: [
         {
           title: 'Optimal Substructure and Overlapping Subproblems',
+          youtubeId: 'lVR2u9lsxl8',
           minutes: 12,
           description: 'When a problem is a DP problem, and the difference between memoisation and tabulation.'
         },
         {
           title: 'LCS and Knapsack',
+          youtubeId: 'NPZn9jBrX8U',
           minutes: 15,
           description: 'The two canonical DP tables, their recurrences and how to read the answer back out of the table.'
         }
@@ -1209,27 +863,7 @@ add 1  1111 1011  = -5</pre>
       notes: [
         {
           title: 'Dynamic programming: recurrences and tables',
-          summary: 'Package notes: LCS and 0/1 knapsack recurrences, complexity and how to reconstruct the solution.',
           premium: true,
-          body: `
-<h2>1. The two conditions</h2>
-<p>A problem yields to dynamic programming when it has <em>optimal substructure</em> (an optimal solution contains optimal solutions to subproblems) and <em>overlapping subproblems</em> (the same subproblem recurs). Without the second condition, divide and conquer is enough.</p>
-
-<h2>2. Longest common subsequence</h2>
-<div class="formula-inline">L[i][j] = L[i&minus;1][j&minus;1] + 1 &nbsp;\\text{if } x_i = y_j</div>
-<div class="formula-inline">L[i][j] = \\max( L[i&minus;1][j], L[i][j&minus;1] ) &nbsp;\\text{otherwise}</div>
-<p>The table is (m+1) &times; (n+1) and the running time is O(mn).</p>
-<pre class="note-diagram">      ""  B  D  C  A
-  ""   0  0  0  0  0
-  A    0  0  0  0  1
-  B    0  1  1  1  1</pre>
-
-<h2>3. 0/1 knapsack</h2>
-<div class="formula-inline">K[i][w] = \\max( K[i&minus;1][w], \\; v_i + K[i&minus;1][w&minus;w_i] )</div>
-<p>The running time is O(nW), which is pseudo-polynomial because W is a numeric value, not the input length.</p>
-
-<div class="callout"><strong>Exam habit:</strong> if the question asks for the length of an LCS, fill only the last row you need. Reconstructing the actual string costs extra time and is rarely asked.</div>
-`,
         }
       ],
       formulas: [
@@ -1275,11 +909,13 @@ add 1  1111 1011  = -5</pre>
       lessons: [
         {
           title: 'DFA and NFA Construction',
+          youtubeId: 'Qa6csfkK7_I',
           minutes: 13,
           description: 'Designing a DFA from a language description and converting an NFA with subset construction.'
         },
         {
           title: 'Minimisation and the Pumping Lemma',
+          youtubeId: 'dikEDuepOtI',
           minutes: 12,
           description: 'State minimisation, and how to prove a language is not regular with the pumping lemma.'
         }
@@ -1287,30 +923,7 @@ add 1  1111 1011  = -5</pre>
       notes: [
         {
           title: 'Finite automata: construction, minimisation, limits',
-          summary: 'Package notes: subset construction, the minimisation procedure and the pumping lemma argument.',
           premium: true,
-          body: `
-<h2>1. DFA versus NFA</h2>
-<p>A DFA has exactly one transition per symbol per state. An NFA may have several, or none, and may use &epsilon; transitions. They accept the same class of languages, and an NFA with n states converts to a DFA with at most 2<sup>n</sup> states.</p>
-
-<h2>2. Subset construction</h2>
-<p>Each DFA state is a set of NFA states. Start from the &epsilon;-closure of the start state, then repeatedly apply the transition on each symbol and take closures.</p>
-<pre class="note-diagram">NFA states {q0, q1} --a--> {q1, q2}
-DFA state  A       --a-->  B</pre>
-
-<h2>3. Minimisation</h2>
-<ol>
-  <li>Remove unreachable states.</li>
-  <li>Partition states into final and non-final.</li>
-  <li>Split any group whose states behave differently on some symbol.</li>
-  <li>Repeat until stable, then merge each group into one state.</li>
-</ol>
-
-<h2>4. Pumping lemma</h2>
-<p>For a regular language L there is a pumping length p such that every string w in L with |w| &ge; p can be written w = xyz with |xy| &le; p, |y| &gt; 0, and xy<sup>i</sup>z in L for every i &ge; 0. Showing one such decomposition fails for some i proves L is not regular.</p>
-
-<div class="callout"><strong>Exam habit:</strong> count the states you actually need by remembering the last few symbols. A DFA accepting strings ending in 01 needs three states: the start, after seeing 0, and after seeing 01.</div>
-`,
         }
       ],
       formulas: [
@@ -1354,11 +967,13 @@ DFA state  A       --a-->  B</pre>
       lessons: [
         {
           title: 'FCFS, SJF and Round Robin',
+          youtubeId: 'YzBBJYfwdi8',
           minutes: 12,
           description: 'How each scheduler picks the next process and the starvation behaviour each one introduces.'
         },
         {
           title: 'Average Waiting Time Calculations',
+          youtubeId: 'VSMAjMfJ6KQ',
           minutes: 11,
           description: 'A repeatable method for waiting time and turnaround time on a Gantt chart, without arithmetic slips.'
         }
@@ -1366,34 +981,7 @@ DFA state  A       --a-->  B</pre>
       notes: [
         {
           title: 'CPU scheduling: metrics and algorithms',
-          summary: 'Free preview: waiting time, turnaround time and a worked SJF example.',
           premium: false,
-          body: `
-<h2>1. The two metrics</h2>
-<div class="formula-inline">TAT = Completion time &minus; Arrival time</div>
-<div class="formula-inline">WT = TAT &minus; Burst time</div>
-<p>Every scheduling question reduces to filling a Gantt chart and applying these two lines.</p>
-
-<h2>2. Algorithms</h2>
-<table>
-  <thead><tr><th>Algorithm</th><th>Preemptive</th><th>Known problem</th></tr></thead>
-  <tbody>
-    <tr><td>FCFS</td><td>No</td><td>Convoy effect</td></tr>
-    <tr><td>SJF</td><td>Optional (SRTF)</td><td>Starvation of long jobs</td></tr>
-    <tr><td>Round Robin</td><td>Yes</td><td>Quantum size tuning</td></tr>
-    <tr><td>Priority</td><td>Optional</td><td>Starvation, fixed by ageing</td></tr>
-  </tbody>
-</table>
-
-<h2>3. Worked SJF example</h2>
-<pre class="note-diagram">burst  5, 3, 2   (all arrive at 0)
-SJF order: 2, 3, 5
-waiting:   0, 2, 5
-average = (0 + 2 + 5)/3 = 2.33</pre>
-<p>SJF gives the minimum possible average waiting time for a fixed set of non-preemptive jobs, which is why the proof appears in theory questions.</p>
-
-<div class="callout"><strong>Exam habit:</strong> sort by burst time first, then compute waiting times as a running sum. Computing TAT and subtracting afterwards invites one arithmetic slip per process.</div>
-`,
         }
       ],
       formulas: [
@@ -1434,11 +1022,13 @@ average = (0 + 2 + 5)/3 = 2.33</pre>
       lessons: [
         {
           title: 'Functional Dependencies and Normal Forms',
+          youtubeId: 'dR-jJimWWHA',
           minutes: 13,
           description: 'Closure of a dependency set, candidate keys, and the jump from 1NF through 3NF.'
         },
         {
           title: 'Decomposition and BCNF',
+          youtubeId: 'nSnaGLtwgMc',
           minutes: 12,
           description: 'Lossless join and dependency preservation, and why BCNF sometimes forces a choice between them.'
         }
@@ -1446,35 +1036,7 @@ average = (0 + 2 + 5)/3 = 2.33</pre>
       notes: [
         {
           title: 'Normalisation: 1NF to BCNF',
-          summary: 'Package notes: functional dependencies, candidate keys, the normal form definitions and lossless join.',
           premium: true,
-          body: `
-<h2>1. Functional dependency</h2>
-<p>X &rarr; Y means any two tuples agreeing on X must agree on Y. The closure X<sup>+</sup> is every attribute determined by X, computed by repeatedly applying the dependencies until nothing new appears.</p>
-
-<h2>2. Candidate key</h2>
-<p>A candidate key is a minimal set of attributes whose closure is all attributes. Minimal means no proper subset has the same closure.</p>
-
-<h2>3. The normal forms</h2>
-<table>
-  <thead><tr><th>Form</th><th>Condition</th></tr></thead>
-  <tbody>
-    <tr><td>1NF</td><td>All attributes are atomic</td></tr>
-    <tr><td>2NF</td><td>1NF and no non-prime attribute partially depends on a candidate key</td></tr>
-    <tr><td>3NF</td><td>For every X &rarr; A, either X is a superkey or A is prime</td></tr>
-    <tr><td>BCNF</td><td>For every non-trivial X &rarr; A, X is a superkey</td></tr>
-  </tbody>
-</table>
-
-<h2>4. Decomposition properties</h2>
-<ul>
-  <li><strong>Lossless join:</strong> the natural join of the pieces must reproduce the original relation exactly.</li>
-  <li><strong>Dependency preserving:</strong> every original dependency must be enforceable from one of the pieces alone.</li>
-</ul>
-<p>3NF guarantees both. BCNF guarantees lossless join but not always dependency preservation, which is the trade-off most exam questions are really about.</p>
-
-<div class="callout"><strong>Exam habit:</strong> compute the closure of each attribute set first. Almost every normalisation question is answered by knowing the candidate keys, and the closure is the only reliable way to find them.</div>
-`,
         }
       ],
       formulas: [
@@ -1519,11 +1081,13 @@ average = (0 + 2 + 5)/3 = 2.33</pre>
       lessons: [
         {
           title: 'IPv4 Addressing and Subnetting',
+          youtubeId: 'UHRPtNZ_Rz4',
           minutes: 14,
           description: 'Classless addressing, subnet masks, and how many usable hosts a prefix really gives you.'
         },
         {
           title: 'Routing Algorithms',
+          youtubeId: 'OyBIburQl6s',
           minutes: 12,
           description: 'Distance vector versus link state, and which protocol uses which algorithm.'
         }
@@ -1531,32 +1095,7 @@ average = (0 + 2 + 5)/3 = 2.33</pre>
       notes: [
         {
           title: 'IPv4 addressing, subnetting and routing',
-          summary: 'Package notes: prefix maths, usable host counts, and the distance vector versus link state comparison.',
           premium: true,
-          body: `
-<h2>1. Prefix and mask</h2>
-<p>A /n prefix fixes the first n bits as the network. The mask has n ones followed by 32 &minus; n zeros. A /27 mask is 255.255.255.224.</p>
-<div class="formula-inline">\\text{hosts} = 2^{32-n} &minus; 2</div>
-<p>The two addresses subtracted are the network address and the broadcast address.</p>
-<pre class="note-diagram">/27 -> 32 - 27 = 5 host bits
-2^5 = 32 addresses, 30 usable hosts
-block size 32: .0 .32 .64 .96 ...</pre>
-
-<h2>2. Subnetting a block</h2>
-<p>To split a /24 into four equal subnets, borrow two bits: each subnet becomes /26 with 62 usable hosts, and the block size is 64.</p>
-
-<h2>3. Routing algorithms</h2>
-<table>
-  <thead><tr><th>Algorithm</th><th>Type</th><th>Protocol</th></tr></thead>
-  <tbody>
-    <tr><td>Distance vector</td><td>Bellman-Ford</td><td>RIP</td></tr>
-    <tr><td>Link state</td><td>Dijkstra</td><td>OSPF, IS-IS</td></tr>
-    <tr><td>Path vector</td><td>Policy based</td><td>BGP</td></tr>
-  </tbody>
-</table>
-
-<div class="callout"><strong>Exam habit:</strong> for any prefix question, write the host bit count first. Every other number (block size, usable hosts, next subnet) follows from it in one step.</div>
-`,
         }
       ],
       formulas: [
@@ -1597,6 +1136,7 @@ block size 32: .0 .32 .64 .96 ...</pre>
       lessons: [
         {
           title: 'Percentages, Ratios and Averages',
+          youtubeId: '8rpW_jYynKo',
           minutes: 11,
           description: 'Successive percentage change, ratio chains and the weighted average shortcut.'
         }
@@ -1604,21 +1144,7 @@ block size 32: .0 .32 .64 .96 ...</pre>
       notes: [
         {
           title: 'Percentages and averages: the fast methods',
-          summary: 'Free preview: successive change, ratio chaining and weighted averages without algebra.',
           premium: false,
-          body: `
-<h2>1. Successive percentage change</h2>
-<div class="formula-inline">net = a + b + ab/100</div>
-<p>A 20% rise then a 20% fall gives 20 &minus; 20 &minus; 4 = &minus;4%, a net decrease.</p>
-
-<h2>2. Averages</h2>
-<p>Total = average &times; count. When an item is removed, subtract it and divide by the new count.</p>
-<pre class="note-diagram">average of 5 = 20  ->  total 100
-remove 30          ->  total 70 over 4
-new average = 17.5</pre>
-
-<div class="callout"><strong>Exam habit:</strong> work with deviations from a convenient base instead of the full numbers.</div>
-`,
         }
       ],
       formulas: [

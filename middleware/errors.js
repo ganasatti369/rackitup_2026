@@ -25,7 +25,10 @@ function notFound(req, res) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
-  const status = err.status || err.statusCode || 500;
+  const requestedStatus = Number(err && (err.status || err.statusCode));
+  const status = Number.isInteger(requestedStatus) && requestedStatus >= 400 && requestedStatus <= 599
+    ? requestedStatus
+    : 500;
   if (status >= 500) console.error('[error]', err);
   if (res.headersSent) return next(err);
 

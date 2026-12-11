@@ -1,0 +1,29 @@
+<% if (recommendedBooks && recommendedBooks.length) { %>
+  <section class="panel mt-4" aria-labelledby="recommended-books-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <span class="eyebrow">Study Store</span>
+        <h2 class="h5 mt-1 mb-0" id="recommended-books-title">Recommended Reference Books</h2>
+      </div>
+      <a class="small" href="/store">Browse all resources</a>
+    </div>
+    <div class="row g-3">
+      <% recommendedBooks.forEach(function (book) { %>
+        <div class="col-sm-6 col-lg-4">
+          <article class="d-flex gap-3 h-100">
+            <% if (book.cover_image) { %>
+              <img src="<%= book.cover_image %>" alt="Cover for <%= book.title %>"
+                   width="64" height="88" class="rounded object-fit-cover" loading="lazy">
+            <% } %>
+            <div>
+              <h3 class="h6 mb-1"><%= book.title %></h3>
+              <p class="small text-muted mb-1"><%= book.author %></p>
+              <% if (book.edition) { %><p class="small text-muted mb-2"><%= book.edition %></p><% } %>
+              <a class="btn btn-sm btn-outline-primary" href="/store#book-<%= book.id %>">View in Study Store</a>
+            </div>
+          </article>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+<% } %>

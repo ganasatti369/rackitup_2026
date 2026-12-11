@@ -27,7 +27,10 @@
           <% } %>
         </p>
       </div>
-      <a href="/roadmap" class="btn btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Roadmap</a>
+      <div class="d-flex gap-2">
+        <a href="/store" class="btn btn-outline-primary"><i class="bi bi-shop me-1"></i>Study Store</a>
+        <a href="/roadmap" class="btn btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Roadmap</a>
+      </div>
     </div>
 
     <div class="panel mb-4">
@@ -42,7 +45,10 @@
         <span class="badge badge-primary-soft"><%= stats.percent %>% complete</span>
       </div>
       <div class="progress mt-3" style="height: 8px">
-        <div class="progress-bar" style="width: <%= stats.percent %>%"></div>
+        <div class="progress-bar range-progress-bar" data-range-value="<%= stats.percent %>"
+             data-range-min="0" data-range-max="100" role="progressbar"
+             aria-valuenow="<%= stats.percent %>" aria-valuemin="0" aria-valuemax="100"
+             style="width: <%= stats.percent %>%"></div>
       </div>
     </div>
 
@@ -59,10 +65,11 @@
       <% }); %>
     </div>
 
+    <%- include('../partials/recommended-books', { recommendedBooks: recommendedBooks }) %>
+
     <h2 class="h6 mt-5 mb-2">Subject packages</h2>
     <p class="small text-muted">
-      Full long notes sit behind a ₹100 subject package. Sample notes stay free.
-      Packages here are granted in demo mode - no payment is taken.
+      Subject packages cost ₹100 for 180 days and unlock that subject's full notes, formulas, PYQs, mock tests and extended AI Mentor quota.
     </p>
 
     <% if (packages.length === 0) { %>
@@ -82,8 +89,8 @@
               <% if (pkg.expires_at) { %>
                 <p class="small mb-0 mt-2"><i class="bi bi-check2-circle me-1 text-success"></i>Valid until <%= pkg.expires_at.slice(0, 10) %></p>
               <% } %>
-              <a href="/learning/notes?subject=<%= pkg.subject_id %>" class="btn btn-sm btn-outline-secondary mt-auto pt-2 mt-3">
-                Open notes
+              <a href="<%= pkg.expires_at ? '/learning/notes?subject=' + pkg.subject_id : '/packages#subject-' + pkg.subject_id %>" class="btn btn-sm btn-outline-secondary mt-auto pt-2 mt-3">
+                <%= pkg.expires_at ? 'Open subject' : 'View package' %>
               </a>
             </div>
           </div>
@@ -93,4 +100,4 @@
   </div>
 </section>
 
-<%- include('../partials/footer') %>
+<%- include('../partials/footer', { scripts: ['/js/chart-colors.js?v=range-colors-3'] }) %>

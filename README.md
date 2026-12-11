@@ -1,4 +1,4 @@
-# ExamPath — Phase 1
+# ExamPath
 
 A personalised competitive exam preparation platform.
 
@@ -47,11 +47,12 @@ Then, in a second terminal:
 npm run smoke        # 40 end-to-end route checks against the running server
 ```
 
-### Demo account
+### Seed accounts
 
-| Email | Password |
-|---|---|
-| `demo@exampath.app` | `Demo@1234` |
+Set `DEMO_INITIAL_PASSWORD` and `ADMIN_INITIAL_PASSWORD` in the ignored local `.env` before
+running `npm run reset` on a fresh database. The seed creates `demo@exampath.app` and
+`admin@exampath.app` without printing their passwords; choose unique values and do not reuse
+production credentials.
 
 The demo account has finished onboarding and has a live GATE ECE plan about one third complete,
 so the dashboard and both charts have real data immediately.
@@ -77,6 +78,8 @@ PORT=3000
 NODE_ENV=development
 SESSION_SECRET=<32-byte random hex>
 BRAND_NAME=ExamPath
+DEMO_INITIAL_PASSWORD=<unique demo password>
+ADMIN_INITIAL_PASSWORD=<unique admin password>
 ```
 
 Generate a secret with:
@@ -86,6 +89,29 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 The server refuses to boot if `SESSION_SECRET` is missing or shorter than 16 characters.
+Set the Adaption AI and Razorpay values below to enable provider-backed checkouts and mentor responses.
+
+## Phase 3
+
+- **AI Mentor:** OpenAI-compatible Adaption chat completions (`AI_BASE_URL`, `AI_API_KEY`, and
+  `AI_MODEL`). The system prompt includes the active exam, branch, selected language, and verified
+  notes/formulas from SQLite. Daily doubt quotas are 5 for free subjects and 50 for a subject with
+  an active package; failed or unavailable AI calls use the existing local response.
+- **Subject packages:** ₹100 for 180 days, with no auto-renewal. Payment orders are created by the
+  server and verified by Razorpay checkout signatures and captured payment details. Configure
+  `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` for test/live checkout.
+  Non-production environments also show a server-verified payment simulation control.
+- **Study Store:** `/store` provides exam/branch recommendations, physical book carts and delivery
+  details, and digital PDF previews/downloads. Admin products can point to a PDF in
+  `data/store-files` or generate one from their saved download content; a verified purchase or
+  active matching subject package is required to download.
+- **Admin:** `/admin/login` uses an independent admin session. The seeded account is
+  `admin@exampath.app`; its initial password comes from `ADMIN_INITIAL_PASSWORD`. Roles are
+  `admin` and `content_editor`, with student purchase, expiry, AI-limit, and fulfilment controls
+  reserved for admins.
+- **Expiry:** Paid resources are checked against active backend grants. Package expiry warnings
+  appear on the dashboard in the final seven days. Learning progress and submitted test history
+  are preserved after expiry.
 
 ---
 

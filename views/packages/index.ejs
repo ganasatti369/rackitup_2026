@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <span class="eyebrow">One-time access</span>
+        <h1 class="h3 mt-2 mb-1">Subject packages</h1>
+        <p class="text-muted mb-0">
+          <% if (context.exam) { %><%= context.exam.name %><% } %>
+          <% if (context.branch) { %> &middot; <%= context.branch.name %><% } %>
+          Each package is ₹100 for 180 days. No auto-renewal.
+        </p>
+      </div>
+      <a class="btn btn-outline-secondary" href="/store">Browse the Study Store</a>
+    </div>
+
+    <% if (!packages.length) { %>
+      <div class="empty-state">
+        <h2 class="h5">No packages are published for this branch yet</h2>
+        <p class="text-muted mb-0">Your current learning and progress remain available.</p>
+      </div>
+    <% } else { %>
+      <div class="row g-3">
+        <% packages.forEach(function (pkg) { %>
+          <div class="col-md-6 col-xl-4" id="subject-<%= pkg.subject_id %>">
+            <article class="panel h-100 d-flex flex-column">
+              <span class="module-icon"><i class="bi bi-journal-check"></i></span>
+              <h2 class="h5 mt-3"><%= pkg.subject_name %></h2>
+              <p class="small text-muted flex-grow-1">
+                Full notes, formulas, previous-year questions, subject mock tests, and an extended AI Mentor quota for this subject only.
+              </p>
+              <% if (pkg.owned) { %>
+                <p class="small text-success mb-3"><i class="bi bi-check-circle me-1"></i>Active until <%= pkg.prettyExpiry %></p>
+                <a class="btn btn-outline-primary" href="/learning/notes?subject=<%= pkg.subject_id %>">Open subject learning</a>
+              <% } else { %>
+                <p class="h5 mb-3">₹<%= pkg.price_inr %> <small class="text-muted fw-normal">/ 180 days</small></p>
+                <form method="post" action="/packages/<%= pkg.subject_id %>/order" class="mb-2">
+                  <%- include('../partials/csrf-field') %>
+                  <button class="btn btn-primary w-100" type="submit">Continue to secure checkout</button>
+                </form>
+                <% if (canSimulate) { %>
+                  <form method="post" action="/packages/<%= pkg.subject_id %>/simulate">
+                    <%- include('../partials/csrf-field') %>
+                    <button class="btn btn-sm btn-outline-secondary w-100" type="submit">
+                      Simulate Verified Razorpay Payment
+                    </button>
+                  </form>
+                <% } %>
+              <% } %>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

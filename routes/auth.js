@@ -24,6 +24,20 @@ function startSession(req, user) {
   });
 }
 
+function safeNext(value) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') ||
+      value.includes('\\') || /[\u0000-\u001f]/.test(value)) {
+    return null;
+  }
+  try {
+    const url = new URL(value, 'https://exampath.invalid');
+    if (url.origin !== 'https://exampath.invalid' || url.pathname.startsWith('//')) return null;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 router.get('/register', requireGuest, (req, res) => {
   res.render('auth/register', { title: 'Create your account', errors: {}, old: {} });
 });
@@ -71,7 +85,7 @@ router.get('/login', requireGuest, (req, res) => {
     title: 'Sign in',
     errors: {},
     old: {},
-    next: typeof req.query.next === 'string' ? req.query.next : ''
+    next: safeNext(req.query.next) || ''
   });
 });
 
@@ -87,7 +101,7 @@ router.post(
         title: 'Sign in',
         errors,
         old: { email: req.body.email },
-        next: req.body.next || ''
+        next: safeNext(req.body.next) || ''
       });
     }
 
@@ -97,27 +111,25 @@ router.post(
         title: 'Sign in',
         errors: { password: { msg: result.message } },
         old: { email: req.body.email },
-        next: req.body.next || ''
+        next: safeNext(req.body.next) || ''
       });
     }
 
     await startSession(req, result.user);
 
     const prefs = require('../services/onboarding-service').getPrefs(result.user.id);
-    const destination =
-      req.body.next && req.body.next.startsWith('/') && !req.body.next.startsWith('//')
-        ? req.body.next
-        : destinationFor(prefs);
+    const destination = safeNext(req.body.next) || destinationFor(prefs);
 
     req.session.flash = { type: 'success', message: `Welcome back, ${result.user.fullName.split(' ')[0]}.` };
     return res.redirect(destination);
   })
 );
 
-router.post('/logout', (req, res) => {
-  req.session.destroy(() => {
+router.post('/logout', (req, res, next) => {
+  req.session.destroy((error) => {
+    if (error) return next(error);
     res.clearCookie('exampath.sid');
-    res.redirect('/login');
+    return res.redirect('/login');
   });
 });
 

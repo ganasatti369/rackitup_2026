@@ -1,4 +1,5 @@
 'use strict';
+const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const express = require('express');
 const session = require('express-session');
@@ -20,9 +21,34 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
-// CSP is disabled for Phase 1 because Bootstrap and the Chart.js bootstrap block
-// rely on inline styles. A nonce-based CSP is tracked as Phase 2 work.
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use((req, res, next) => {
+  res.locals.cspNonce = randomBytes(16).toString('base64');
+  next();
+});
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'script-src': [
+          "'self'",
+          (_req, res) => `'nonce-${res.locals.cspNonce}'`,
+          'https://checkout.razorpay.com'
+        ],
+        'img-src': ["'self'", 'data:', 'https:'],
+        'frame-src': [
+          "'self'",
+          'https://www.youtube.com',
+          'https://www.youtube-nocookie.com',
+          'https://checkout.razorpay.com',
+          'https://api.razorpay.com'
+        ],
+        'connect-src': ["'self'", 'https://*.razorpay.com']
+      }
+    }
+  })
+);
 
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 
@@ -34,7 +60,12 @@ app.use('/vendor/chartjs', express.static(path.join(__dirname, 'node_modules/cha
 app.use('/vendor/katex', express.static(path.join(__dirname, 'node_modules/katex/dist')));
 
 app.use(express.urlencoded({ extended: true, limit: '64kb' }));
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({
+  limit: '64kb',
+  verify(req, res, buffer) {
+    req.rawBody = Buffer.from(buffer);
+  }
+}));
 
 app.use(
   session({
@@ -65,6 +96,10 @@ app.use('/onboarding', require('./routes/onboarding'));
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/learning', require('./routes/learning'));
 app.use('/mentor', require('./routes/mentor'));
+app.use('/packages', require('./routes/packages'));
+app.use('/payments', require('./routes/payments'));
+app.use('/store', require('./routes/store'));
+app.use('/admin', require('./routes/admin'));
 app.use('/profile', require('./routes/profile'));
 app.use('/roadmap', require('./routes/roadmap'));
 app.use('/exams', require('./routes/exams'));

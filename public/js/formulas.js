@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  var printButton = document.getElementById('print-formulas');
+  if (printButton) printButton.addEventListener('click', function () { window.print(); });
+
   if (typeof renderMathInElement !== 'function') return;
 
   renderMathInElement(document.body, {

@@ -32,7 +32,7 @@
 
       <div class="stat-row mt-4">
         <div class="stat">
-          <span class="stat-value"><%= attempt.accuracy %>%</span>
+          <span class="stat-value range-text" data-range-value="<%= attempt.accuracy %>" data-range-min="0" data-range-max="100"><%= attempt.accuracy %>%</span>
           <span class="stat-label">Accuracy</span>
         </div>
         <div class="stat">
@@ -54,12 +54,14 @@
       <div class="col-lg-6">
         <div class="panel h-100">
           <h2 class="h6 mb-3">Subject breakdown</h2>
+          <%- include('../partials/chart-range-legend') %>
           <div class="chart-box"><canvas id="subjectChart" role="img" aria-label="Correct, wrong and unattempted questions per subject"></canvas></div>
         </div>
       </div>
       <div class="col-lg-6">
         <div class="panel h-100">
           <h2 class="h6 mb-3">Accuracy by difficulty</h2>
+          <%- include('../partials/chart-range-legend') %>
           <div class="chart-box"><canvas id="difficultyChart" role="img" aria-label="Correct, wrong and unattempted questions per difficulty"></canvas></div>
         </div>
       </div>
@@ -123,6 +125,6 @@
   </div>
 </section>
 
-<script type="application/json" id="mock-chart-data"><%- chartJson.replace(/</g, '\\u003c') %></script>
+<script type="application/json" id="mock-chart-data" nonce="<%= cspNonce %>"><%- chartJson.replace(/</g, '\\u003c') %></script>
 
-<%- include('../partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/mock-results.js'] }) %>
+<%- include('../partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/chart-colors.js?v=range-colors-2', '/js/mock-results.js?v=range-colors-2'] }) %>

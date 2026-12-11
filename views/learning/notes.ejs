@@ -9,8 +9,8 @@
         <p class="text-muted mb-0">Definitions, derivations and worked examples, topic by topic.</p>
       </div>
       <div class="d-flex gap-2">
-        <span class="badge badge-success-soft"><%= feed.stats.free %> open</span>
-        <span class="badge badge-warning-soft"><%= feed.stats.locked %> locked</span>
+        <span class="badge badge-success-soft"><%= feed.stats.free %> free previews</span>
+        <span class="badge badge-warning-soft"><%= feed.stats.locked %> full guides locked</span>
       </div>
     </div>
 
@@ -63,11 +63,9 @@
                       <p class="note-summary mb-0"><%= note.summary %></p>
                     </div>
                     <% if (note.isLocked) { %>
-                      <span class="badge badge-warning-soft"><i class="bi bi-lock me-1"></i>₹100 package</span>
-                    <% } else if (note.is_premium) { %>
-                      <span class="badge badge-success-soft"><i class="bi bi-unlock me-1"></i>Unlocked</span>
+                      <span class="badge badge-warning-soft"><i class="bi bi-lock me-1"></i>Free preview · ₹100 full guide</span>
                     <% } else { %>
-                      <span class="badge badge-slate-soft">Free preview</span>
+                      <span class="badge badge-success-soft"><i class="bi bi-unlock me-1"></i>Full guide unlocked</span>
                     <% } %>
                   </li>
                 <% }); %>

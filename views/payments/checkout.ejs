@@ -1,0 +1,88 @@
+<%- include('../partials/head', { title: title }) %>
+<% var demoCheckout = order.provider === 'demo_razorpay'; %>
+<section class="section">
+  <div class="container">
+    <% if (demoCheckout) { %>
+      <div class="modal-backdrop show"></div>
+      <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div>
+                <span class="eyebrow">Demo / Sandbox Razorpay Checkout</span>
+                <h1 class="h5 mt-2 mb-0" id="demoCheckoutTitle"><%= label %></h1>
+              </div>
+              <a class="btn-close" href="<%= returnTo %>" aria-label="Close"></a>
+            </div>
+            <div class="modal-body">
+    <% } else { %>
+      <div class="panel mx-auto" style="max-width: 620px">
+        <span class="eyebrow">Razorpay secure checkout</span>
+        <h1 class="h4 mt-2"><%= label %></h1>
+    <% } %>
+      <p class="text-muted">Amount due: ₹<%= order.amountInr %> INR</p>
+      <% if (demoCheckout) { %>
+        <p class="small text-muted">Sandbox mode is active because live Razorpay credentials are not configured. Completing this demo checkout records a server-verified payment in ExamPath.</p>
+      <% } else { %>
+        <p class="small text-muted">The server verifies the payment signature and captured amount before activating access.</p>
+      <% } %>
+      <form method="post" action="/payments/verify" id="paymentVerify">
+        <%- include('../partials/csrf-field') %>
+        <input type="hidden" name="paymentOrderId" value="<%= order.id %>">
+        <input type="hidden" name="returnTo" value="<%= returnTo %>">
+        <input type="hidden" name="razorpay_order_id" value="<%= demoCheckout ? order.providerOrderId : '' %>">
+        <% if (demoCheckout) { %>
+          <input type="hidden" name="razorpay_payment_id" value="demo-sandbox-payment">
+          <input type="hidden" name="razorpay_signature" value="demo-sandbox-signature">
+          <button class="btn btn-primary" type="submit">Complete ₹<%= order.amountInr %> Demo Payment</button>
+        <% } else { %>
+          <input type="hidden" name="razorpay_payment_id">
+          <input type="hidden" name="razorpay_signature">
+          <button class="btn btn-primary" type="button" id="launchCheckout">Pay ₹<%= order.amountInr %></button>
+        <% } %>
+        <a class="btn btn-link" href="<%= returnTo %>">Cancel</a>
+      </form>
+      <div class="alert alert-warning small mt-3 mb-0" id="paymentMessage" hidden></div>
+    <% if (demoCheckout) { %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% } else { %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% if (!demoCheckout) { %>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script nonce="<%= cspNonce %>">
+  (function () {
+    var launch = document.getElementById('launchCheckout');
+    var message = document.getElementById('paymentMessage');
+    launch.addEventListener('click', function () {
+      if (typeof Razorpay === 'undefined') {
+        message.textContent = 'Razorpay Checkout could not be loaded. Check your connection and try again.';
+        message.hidden = false;
+        return;
+      }
+      var checkout = new Razorpay({
+        key: <%- JSON.stringify(order.keyId).replace(/</g, '\\u003c') %>,
+        amount: <%= order.amountInr * 100 %>,
+        currency: 'INR',
+        name: 'ExamPath',
+        description: <%- JSON.stringify(label).replace(/</g, '\\u003c') %>,
+        order_id: <%- JSON.stringify(order.providerOrderId).replace(/</g, '\\u003c') %>,
+        handler: function (response) {
+          var form = document.getElementById('paymentVerify');
+          form.elements.razorpay_order_id.value = response.razorpay_order_id;
+          form.elements.razorpay_payment_id.value = response.razorpay_payment_id;
+          form.elements.razorpay_signature.value = response.razorpay_signature;
+          form.submit();
+        }
+      });
+      checkout.open();
+    });
+  })();
+</script>
+<% } %>
+<%- include('../partials/footer') %>

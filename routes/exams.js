@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 
 const examService = require('../services/exam-service');
+const storeService = require('../services/store-service');
 const { requireOnboarded } = require('../middleware/auth');
 
 router.get('/:slug', requireOnboarded, (req, res, next) => {
@@ -19,7 +20,10 @@ router.get('/:slug', requireOnboarded, (req, res, next) => {
     exam,
     branches,
     branch,
-    subjects
+    subjects,
+    recommendedBooks: branch
+      ? storeService.recommendedReferenceBooks({ examId: exam.id, branchId: branch.id })
+      : []
   });
 });
 

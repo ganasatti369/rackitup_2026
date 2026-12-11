@@ -11,27 +11,55 @@
     return;
   }
 
+  var rangeColors = window.ExamPathChartColors;
+  if (!rangeColors) return;
+
   var palette = {
-    correct: '#059669',
-    wrong: '#dc2626',
-    unattempted: '#cbd5e1',
-    navy: '#0F172A',
     grid: 'rgba(148, 163, 184, 0.25)'
   };
+
+  function accuracyColors(correct, wrong) {
+    return correct.map(function (count, index) {
+      var attempted = count + wrong[index];
+      return rangeColors.getRangeColor(attempted ? (count / attempted) * 100 : 0, 0, 100);
+    });
+  }
 
   Chart.defaults.font.family = '"Segoe UI", -apple-system, Roboto, sans-serif';
   Chart.defaults.color = '#475569';
 
   var subjectCanvas = document.getElementById('subjectChart');
   if (subjectCanvas) {
+    var subjectColors = accuracyColors(data.subjects.correct, data.subjects.wrong);
     new Chart(subjectCanvas, {
       type: 'bar',
       data: {
         labels: data.subjects.labels,
         datasets: [
-          { label: 'Correct', data: data.subjects.correct, backgroundColor: palette.correct, borderRadius: 4 },
-          { label: 'Wrong', data: data.subjects.wrong, backgroundColor: palette.wrong, borderRadius: 4 },
-          { label: 'Unattempted', data: data.subjects.unattempted, backgroundColor: palette.unattempted, borderRadius: 4 }
+          {
+            label: 'Correct',
+            data: data.subjects.correct,
+            backgroundColor: subjectColors.map(function (color) { return color.background; }),
+            borderColor: subjectColors.map(function (color) { return color.border; }),
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          {
+            label: 'Wrong',
+            data: data.subjects.wrong,
+            backgroundColor: subjectColors.map(function (color) { return color.background; }),
+            borderColor: subjectColors.map(function (color) { return color.border; }),
+            borderWidth: 1,
+            borderRadius: 4
+          },
+          {
+            label: 'Unattempted',
+            data: data.subjects.unattempted,
+            backgroundColor: subjectColors.map(function (color) { return color.background; }),
+            borderColor: subjectColors.map(function (color) { return color.border; }),
+            borderWidth: 1,
+            borderRadius: 4
+          }
         ]
       },
       options: {
@@ -48,6 +76,7 @@
 
   var difficultyCanvas = document.getElementById('difficultyChart');
   if (difficultyCanvas) {
+    var difficultyColors = accuracyColors(data.difficulties.correct, data.difficulties.wrong);
     new Chart(difficultyCanvas, {
       type: 'doughnut',
       data: {
@@ -55,8 +84,9 @@
         datasets: [
           {
             data: data.difficulties.correct,
-            backgroundColor: [palette.correct, '#0d9488', '#4F46E5'],
-            borderWidth: 0
+            backgroundColor: difficultyColors.map(function (color) { return color.background; }),
+            borderColor: difficultyColors.map(function (color) { return color.border; }),
+            borderWidth: 1
           }
         ]
       },

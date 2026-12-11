@@ -19,6 +19,7 @@ module.exports = function csrfProtection(req, res, next) {
   res.locals.csrfToken = req.session.csrfToken;
 
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  if (req.method === 'POST' && req.path === '/payments/razorpay/webhook') return next();
 
   const sent =
     (req.body && req.body._csrf) || req.get('x-csrf-token') || req.get('x-xsrf-token') || '';

@@ -53,8 +53,9 @@
     <% if (questions.length === 0) { %>
       <div class="empty-state">
         <span class="empty-icon"><i class="bi bi-clock-history"></i></span>
-        <h2 class="h5 mt-3">No PYQs match this filter</h2>
-        <a href="/learning/pyqs" class="btn btn-primary mt-2">Show all years</a>
+        <h2 class="h5 mt-3">No unlocked PYQs match this filter</h2>
+        <p class="text-muted">PYQs are included in a package for their subject.</p>
+        <a href="/packages" class="btn btn-primary mt-2">View subject packages</a>
       </div>
     <% } else { %>
       <ol class="question-list">

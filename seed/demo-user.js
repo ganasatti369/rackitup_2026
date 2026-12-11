@@ -1,5 +1,6 @@
 'use strict';
 const db = require('../db');
+const env = require('../config/env');
 const authService = require('../services/auth-service');
 const onboarding = require('../services/onboarding-service');
 const planService = require('../services/plan-service');
@@ -10,7 +11,7 @@ const DEMO = {
   fullName: 'Demo Student',
   email: 'demo@exampath.app',
   mobile: '9876543210',
-  password: 'Demo@1234'
+  password: env.demoInitialPassword
 };
 
 function findDemoUser() {
@@ -24,6 +25,9 @@ function findDemoUser() {
 function seedDemoUser() {
   let user = findDemoUser();
   if (!user) {
+    if (!DEMO.password) {
+      throw new Error('Set DEMO_INITIAL_PASSWORD before seeding the demo student.');
+    }
     const created = authService.createUser(DEMO);
     if (!created.ok) throw new Error(`Demo user seed failed: ${created.message}`);
     user = findDemoUser();

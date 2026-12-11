@@ -6,6 +6,7 @@ const gateCurriculum = require('./curriculum-gate');
 const otherCurriculum = require('./curriculum-other');
 const { seedDemoUser, DEMO } = require('./demo-user');
 const { seedLearning } = require('./learning-seed');
+const { seedPhase3, ADMIN } = require('./phase3');
 const { slugify } = require('../utils/slugify');
 
 const force = process.argv.includes('--force');
@@ -166,6 +167,15 @@ const seedContent = db.transaction(() => {
 });
 
 function main() {
+  const demoExists = db.prepare('SELECT 1 FROM users WHERE email = ?').get(DEMO.email);
+  const adminExists = db.prepare('SELECT 1 FROM admin_users WHERE email = ?').get(ADMIN.email);
+  if (!demoExists && !DEMO.password) {
+    throw new Error('Set DEMO_INITIAL_PASSWORD before seeding the demo student.');
+  }
+  if (!adminExists && !ADMIN.password) {
+    throw new Error('Set ADMIN_INITIAL_PASSWORD before seeding the default admin.');
+  }
+
   const existing = db.prepare('SELECT COUNT(*) AS c FROM exam_categories').get().c;
 
   let totals = null;
@@ -189,7 +199,7 @@ function main() {
   }
 
   const learning = seedLearning();
-  const active = learning.branches.filter((branch) => !branch.skipped);
+  const active = learning.branches.filter((branch) => branch.skipped !== true);
   if (active.length === 0) {
     console.log('Learning content already seeded for every branch. Skipping.');
   } else {
@@ -209,7 +219,11 @@ function main() {
 
   const demo = seedDemoUser();
   console.log(
-    `Demo user ready: ${DEMO.email} / ${DEMO.password} (plan ${demo.plan.id}, ${demo.marked} items marked complete)`
+    `Demo user ready: ${DEMO.email} (plan ${demo.plan.id}, ${demo.marked} items marked complete)`
+  );
+  const phase3 = seedPhase3();
+  console.log(
+    `Phase 3 ready: ${phase3.products} store products; admin ${ADMIN.email}`
   );
 }
 

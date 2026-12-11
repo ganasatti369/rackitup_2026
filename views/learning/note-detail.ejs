@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/head', { title: title, styles: ['/vendor/katex/katex.min.css'] }) %>
 
 <section class="section">
   <div class="container">
@@ -11,38 +11,103 @@
         <article class="panel note-article">
           <span class="eyebrow"><%= note.subject_name %> &middot; <%= note.topic_name %></span>
           <h1 class="h4 mt-2 mb-2"><%= note.title %></h1>
-          <p class="text-muted"><%= note.summary %></p>
+          <div class="note-content">
+            <section class="note-section">
+              <h2>1. Simple Plain-English Explanation &amp; Intuition</h2>
+              <p><%= note.sections.overview %></p>
+            </section>
 
-          <% if (isLocked) { %>
-            <div class="note-preview-locked" aria-hidden="true">
-              <div class="note-preview-text"><%- note.body %></div>
-              <div class="note-fade"></div>
-            </div>
+            <section class="note-section">
+              <h2>2. Core Concepts &amp; Detailed Theory</h2>
+              <% note.sections.coreConcepts.forEach(function (concept) { %>
+                <p><%= concept %></p>
+              <% }); %>
+              <% if (note.sections.keyPoints.length) { %>
+                <h3 class="h6 mt-3">Key points to remember</h3>
+                <ul class="note-keypoints">
+                  <% note.sections.keyPoints.forEach(function (point) { %>
+                    <li><strong><%= point.lead %></strong> <%= point.text %></li>
+                  <% }); %>
+                </ul>
+              <% } %>
+            </section>
 
-            <div class="paywall">
-              <span class="paywall-icon"><i class="bi bi-lock"></i></span>
-              <h2 class="h6 mt-2">Full notes are part of the subject package</h2>
-              <p class="small text-muted mb-3">
-                The complete long notes for <strong><%= note.subject_name %></strong> unlock with its
-                ₹<%= pkg ? pkg.price_inr : 100 %> subject package.
-                Sample notes elsewhere on this page stay free.
-              </p>
-              <form method="post" action="/learning/notes/<%= note.id %>/unlock">
-                <%- include('../partials/csrf-field') %>
-                <button class="btn btn-primary" type="submit">
-                  <i class="bi bi-unlock me-1"></i>Unlock for ₹<%= pkg ? pkg.price_inr : 100 %> (demo)
-                </button>
-              </form>
-              <p class="small text-muted mt-2 mb-0">Demo mode: no payment is taken and no card is stored.</p>
-            </div>
-          <% } else { %>
-            <div class="note-full"><%- note.body %></div>
-            <% if (note.is_premium) { %>
-              <p class="small text-success mt-3 mb-0">
-                <i class="bi bi-check2-circle me-1"></i>Unlocked by your active subject package.
-              </p>
+            <section class="note-section">
+              <h2>3. Essential Formulas &amp; Shortcuts</h2>
+              <% if (note.sections.essentialFormulas.length) { %>
+                <div class="note-formula-list">
+                  <% note.sections.essentialFormulas.forEach(function (formula) { %>
+                    <div class="note-formula-card">
+                      <h3 class="h6 mb-2"><%= formula.title %></h3>
+                      <div class="note-formula"><%= '\\[' + formula.latex + '\\]' %></div>
+                      <% if (formula.note) { %><p class="small mb-0 mt-2"><%= formula.note %></p><% } %>
+                    </div>
+                  <% }); %>
+                </div>
+              <% } else { %>
+                <p>No verified formula has been added for this topic yet.</p>
+              <% } %>
+            </section>
+
+            <% if (isLocked) { %>
+              <div class="paywall mt-4">
+                <span class="paywall-icon"><i class="bi bi-lock"></i></span>
+                <h2 class="h6 mt-2">Unlock solved examples, exam traps &amp; revision checklist</h2>
+                <p class="small text-muted mb-3">
+                  Sections 1–3, including all essential formulas, are free to read. The two solved GATE examples,
+                  exam traps, and revision checklist for
+                  <strong><%= note.subject_name %></strong> are included with its
+                  ₹<%= pkg ? pkg.price_inr : 100 %> subject package.
+                </p>
+                <a class="btn btn-primary" href="/packages#subject-<%= note.subject_id %>">
+                  <i class="bi bi-unlock me-1"></i>Continue to ₹<%= pkg ? pkg.price_inr : 100 %> checkout
+                </a>
+                <p class="small text-muted mt-2 mb-0">One-time access for 180 days; no auto-renewal.</p>
+              </div>
+            <% } else { %>
+              <section class="note-section">
+                <h2>4. Step-by-Step Solved GATE Numerical Examples</h2>
+                <% note.sections.solvedExamples.forEach(function (example, index) { %>
+                  <div class="note-example-card">
+                    <h3 class="h6">Worked example <%= index + 1 %></h3>
+                    <p class="note-example-prompt"><%= example.prompt %></p>
+                    <% if (example.steps.length) { %>
+                      <ol>
+                        <% example.steps.forEach(function (step) { %>
+                          <li><strong><%= step.label %></strong> <%= step.text %></li>
+                        <% }); %>
+                      </ol>
+                    <% } %>
+                  </div>
+                <% }); %>
+              </section>
+
+              <section class="note-section">
+                <h2>5. Common Exam Traps &amp; GATE Tricks</h2>
+                <ul>
+                  <% note.sections.examTraps.forEach(function (mistake) { %>
+                    <li><%= mistake %></li>
+                  <% }); %>
+                </ul>
+              </section>
+
+              <section class="note-section">
+                <h2>6. Quick Revision Checklist</h2>
+                <ul class="note-checklist">
+                  <% note.sections.revisionChecklist.forEach(function (item) { %>
+                    <li><i class="bi bi-check2-circle me-1 text-success"></i><%= item %></li>
+                  <% }); %>
+                </ul>
+                <div class="note-summary-card mt-3"><strong>Quick takeaway:</strong> <%= note.sections.quickSummary %></div>
+              </section>
+
+              <% if (!isLocked) { %>
+                <p class="small text-success mt-3 mb-0">
+                  <i class="bi bi-check2-circle me-1"></i>Unlocked by your active subject package.
+                </p>
+              <% } %>
             <% } %>
-          <% } %>
+          </div>
         </article>
       </div>
 
@@ -52,7 +117,7 @@
           <ul class="note-facts">
             <li><span>Subject</span><strong><%= note.subject_name %></strong></li>
             <li><span>Topic</span><strong><%= note.topic_name %></strong></li>
-            <li><span>Access</span><strong><%= note.is_premium ? 'Package' : 'Free' %></strong></li>
+            <li><span>Preview</span><strong>Sections 1–3 free</strong></li>
           </ul>
           <div class="d-grid gap-2 mt-3">
             <a href="/learning/formulas?subject=<%= note.subject_id %>" class="btn btn-sm btn-outline-secondary">
@@ -65,7 +130,8 @@
         </div>
       </div>
     </div>
+    <%- include('../partials/recommended-books', { recommendedBooks: recommendedBooks }) %>
   </div>
 </section>
 
-<%- include('../partials/footer') %>
+<%- include('../partials/footer', { scripts: ['/vendor/katex/katex.min.js', '/vendor/katex/contrib/auto-render.min.js', '/js/formulas.js'] }) %>

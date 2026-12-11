@@ -37,7 +37,7 @@ function hydrate(row) {
  * Questions are scoped to a branch through their subject, which is what keeps
  * GATE ECE and GATE CSE practice sets from bleeding into each other.
  */
-function buildScope({ branchId, examId, subjectId, topicId, year, difficulty, source }) {
+function buildScope({ branchId, examId, subjectId, subjectIds, topicId, year, difficulty, source }) {
   const where = ['q.is_active = 1'];
   const params = [];
 
@@ -52,6 +52,15 @@ function buildScope({ branchId, examId, subjectId, topicId, year, difficulty, so
   if (subjectId) {
     where.push('q.subject_id = ?');
     params.push(subjectId);
+  }
+  if (Array.isArray(subjectIds)) {
+    const allowedSubjectIds = subjectIds.filter((id) => Number.isInteger(id) && id > 0);
+    if (!allowedSubjectIds.length) {
+      where.push('1 = 0');
+    } else {
+      where.push(`q.subject_id IN (${allowedSubjectIds.map(() => '?').join(', ')})`);
+      params.push(...allowedSubjectIds);
+    }
   }
   if (topicId) {
     where.push('q.topic_id = ?');

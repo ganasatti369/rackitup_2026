@@ -20,9 +20,14 @@ const jsFiles = [
   'middleware/csrf.js',
   'middleware/errors.js',
   'middleware/locals.js',
+  'middleware/paid-access.js',
   'routes/dashboard.js',
   'routes/learning.js',
   'routes/mentor.js',
+  'routes/packages.js',
+  'routes/payments.js',
+  'routes/store.js',
+  'routes/admin.js',
   'routes/profile.js',
   'routes/api.js',
   'routes/roadmap.js',
@@ -32,6 +37,8 @@ const jsFiles = [
   'routes/index.js',
   'services/learning-service.js',
   'services/package-service.js',
+  'services/payment-service.js',
+  'services/store-service.js',
   'services/quiz-service.js',
   'services/mock-service.js',
   'services/mentor-service.js',
@@ -41,10 +48,16 @@ const jsFiles = [
   'services/auth-service.js',
   'services/onboarding-service.js',
   'services/plan-generator.js',
+  'public/js/chart-colors.js',
+  'public/js/dashboard.js',
+  'public/js/mock-results.js',
   'seed/index.js',
+  'seed/phase3.js',
   'seed/demo-user.js',
   'seed/learning-content.js',
-  'seed/learning-seed.js'
+  'seed/learning-note-content.js',
+  'seed/learning-seed.js',
+  'utils/note-content.js'
 ];
 
 function walk(dir, ext, out) {

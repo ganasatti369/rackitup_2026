@@ -58,10 +58,12 @@ const noteFeedStmt = db.prepare(
 );
 
 const noteStmt = db.prepare(
-  `SELECT n.*, t.name AS topic_name, s.id AS subject_id, s.name AS subject_name
+  `SELECT n.*, t.name AS topic_name, s.id AS subject_id, s.name AS subject_name,
+          s.branch_id AS branch_id, b.exam_id AS exam_id
      FROM notes n
      JOIN topics t ON t.id = n.topic_id
      JOIN subjects s ON s.id = t.subject_id
+     JOIN exam_branches b ON b.id = s.branch_id
     WHERE n.id = ?`
 );
 
@@ -238,7 +240,7 @@ function noteFeed(branchId, unlockedSubjectIds, { subjectId = null, topicId = nu
   let locked = 0;
 
   for (const row of rows) {
-    const isLocked = Boolean(row.is_premium) && !unlockedSubjectIds.has(row.subject_id);
+    const isLocked = !unlockedSubjectIds.has(row.subject_id);
     if (isLocked) locked += 1;
     else free += 1;
 

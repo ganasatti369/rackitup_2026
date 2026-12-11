@@ -1,0 +1,65 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="eyebrow">Study Store</span><h1 class="h3 mt-2 mb-0">Your cart</h1></div>
+      <a class="btn btn-outline-secondary" href="/store">Continue browsing</a>
+    </div>
+    <% if (!items.length) { %>
+      <div class="empty-state"><p class="mb-3">Your cart is empty.</p><a class="btn btn-primary" href="/store">Browse resources</a></div>
+    <% } else { %>
+      <div class="panel">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Product</th><th>Type</th><th>Qty</th><th>Price</th><th></th></tr></thead>
+            <tbody>
+              <% items.forEach(function (item) { %>
+                <tr>
+                  <td><strong><%= item.title %></strong></td>
+                  <td><%= item.product_type === 'physical_book' ? 'Physical book' : 'Digital PDF' %></td>
+                  <td><%= item.quantity %></td>
+                  <td>₹<%= item.lineTotal %></td>
+                  <td>
+                    <form method="post" action="/store/cart/remove">
+                      <%- include('../partials/csrf-field') %>
+                      <input type="hidden" name="productId" value="<%= item.id %>">
+                      <button class="btn btn-sm btn-outline-secondary" type="submit">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+            <tfoot><tr><th colspan="3" class="text-end">Total</th><th colspan="2">₹<%= total %></th></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel mt-3">
+        <h2 class="h6">Checkout</h2>
+        <% if (hasPhysical) { %>
+          <p class="small text-muted">Delivery address is required for physical books.</p>
+        <% } %>
+        <form method="post" action="/store/checkout" class="row g-2">
+          <%- include('../partials/csrf-field') %>
+          <% if (hasPhysical) { %>
+            <div class="col-md-6"><label class="form-label" for="fullName">Recipient name</label><input class="form-control" id="fullName" name="fullName" maxlength="100" required></div>
+            <div class="col-md-6"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" maxlength="30" required></div>
+            <div class="col-12"><label class="form-label" for="address">Street address</label><textarea class="form-control" id="address" name="address" maxlength="300" required></textarea></div>
+            <div class="col-md-4"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" maxlength="80" required></div>
+            <div class="col-md-4"><label class="form-label" for="state">State</label><input class="form-control" id="state" name="state" maxlength="80" required></div>
+            <div class="col-md-4"><label class="form-label" for="postalCode">PIN code</label><input class="form-control" id="postalCode" name="postalCode" maxlength="20" required></div>
+          <% } %>
+          <div class="col-12 d-flex flex-wrap gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">Continue to secure checkout</button>
+            <% if (canSimulate) { %>
+              <button class="btn btn-sm btn-outline-secondary" type="submit" formaction="/store/simulate-payment">
+                Simulate Verified Razorpay Payment
+              </button>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

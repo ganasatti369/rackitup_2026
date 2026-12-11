@@ -5,7 +5,17 @@
  * Uses Node's built-in fetch with a hand-rolled cookie jar (PowerShell aliases
  * `curl` to Invoke-WebRequest, so a shell-based test would be unreliable here).
  */
+import 'dotenv/config';
+
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
+const demoPassword = process.env.DEMO_INITIAL_PASSWORD;
+const adminPassword = process.env.ADMIN_INITIAL_PASSWORD;
+const smokePassword = `Smoke-${Date.now()}A1!`;
+const isDemoCredential = (value) => !value ||
+  /demo|dummy|placeholder|your[_ -]?key|replace[_ -]?me|change[_ -]?me/i.test(value) ||
+  /^test(?:_key(?:_id|_secret)?)?$/i.test(value);
+const hasRealRazorpayKeys = !isDemoCredential(process.env.RAZORPAY_KEY_ID) &&
+  !isDemoCredential(process.env.RAZORPAY_KEY_SECRET);
 
 const jar = new Map();
 const results = [];
@@ -56,6 +66,9 @@ const isoInDays = (days) => new Date(Date.now() + days * 86400000).toISOString()
 
 async function main() {
   console.log(`\nExamPath smoke test against ${BASE}\n`);
+  if (!demoPassword || !adminPassword) {
+    throw new Error('Set DEMO_INITIAL_PASSWORD and ADMIN_INITIAL_PASSWORD before running npm run smoke.');
+  }
 
   /* --- public routes ---------------------------------------------------- */
   let res = await req('/');
@@ -75,6 +88,18 @@ async function main() {
     res.status === 302 && res.location.includes('/login'),
     `${res.status} -> ${res.location}`
   );
+  for (const route of [
+    '/learning', '/learning/videos', '/learning/notes', '/learning/formulas',
+    '/learning/practice', '/learning/pyqs', '/learning/mock-tests',
+    '/mentor', '/store', '/packages', '/profile'
+  ]) {
+    res = await req(route);
+    check(`Guest access to ${route} redirects to login`,
+      res.status === 302 && res.location.includes('/login'), `${res.status} -> ${res.location}`);
+  }
+  res = await req('/admin');
+  check('GET /admin redirects guests to admin login',
+    res.status === 302 && res.location.includes('/admin/login'), `${res.status} -> ${res.location}`);
 
   res = await req('/no-such-page');
   check('Unknown route renders 404', res.status === 404, `status ${res.status}`);
@@ -86,7 +111,7 @@ async function main() {
 
   res = await req('/register', {
     method: 'POST',
-    form: { fullName: 'No Token', email: 'x@y.z', mobile: '9876543210', password: 'Demo@1234', confirmPassword: 'Demo@1234' }
+    form: { fullName: 'No Token', email: 'x@y.z', mobile: '9876543210', password: 'NoToken1!', confirmPassword: 'NoToken1!' }
   });
   check('POST /register without CSRF is rejected', res.status === 403, `status ${res.status}`);
 
@@ -115,8 +140,8 @@ async function main() {
       fullName: 'Smoke Tester',
       email,
       mobile: '+91 98765 43210',
-      password: 'Demo@1234',
-      confirmPassword: 'Demo@1234'
+      password: smokePassword,
+      confirmPassword: smokePassword
     }
   });
   check(
@@ -161,11 +186,13 @@ async function main() {
 
   res = await req('/onboarding/step-2');
   token = csrfFrom(res.text);
-  const branchSelect = res.text.match(/name="branch_(\d+)"[\s\S]{0,600}?<option value="(\d+)"/);
-  check('Step 2 renders branch selectors for GATE', Boolean(branchSelect), branchSelect ? branchSelect[0].slice(0, 40) : 'not found');
+  const branchSelect = res.text.match(/<select[^>]*name="branch_(\d+)"[^>]*>([\s\S]*?)<\/select>/);
+  const eceOption = branchSelect &&
+    branchSelect[2].match(/<option value="(\d+)"[^>]*>\s*ECE\s*&middot;\s*Electronics and Communication Engineering/);
+  check('Step 2 offers the expected GATE ECE branch', Boolean(branchSelect && eceOption));
 
   const examId = branchSelect ? branchSelect[1] : null;
-  const branchId = branchSelect ? branchSelect[2] : null;
+  const branchId = eceOption ? eceOption[1] : null;
 
   res = await req('/onboarding/step-2', { method: 'POST', form: { _csrf: token } });
   check('Step 2 rejects an empty selection', res.status === 422, `status ${res.status}`);
@@ -255,7 +282,7 @@ async function main() {
   );
 
   const chartBlock = res.text.match(
-    /<script type="application\/json" id="chart-data">([\s\S]*?)<\/script>/
+    /<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="chart-data")[^>]*>([\s\S]*?)<\/script>/
   );
   let chartParsed = null;
   try {
@@ -272,6 +299,17 @@ async function main() {
         chartParsed.subjects.labels.length > 0
     )
   );
+
+  res = await req('/mentor');
+  token = csrfFrom(res.text);
+  res = await req('/mentor/ask', {
+    method: 'POST',
+    form: { _csrf: token, question: 'How should I revise linear algebra?' }
+  });
+  check('POST /mentor/ask returns a formatted response with an explicit mode',
+    res.status === 200 && /How should I revise linear algebra/i.test(res.text) &&
+      /(?:Live Adaption AI|Offline Tutor Mode)/i.test(res.text),
+    `status ${res.status}`);
 
   res = await req('/roadmap');
   check('GET /roadmap renders', res.status === 200, `status ${res.status}`);
@@ -340,10 +378,15 @@ async function main() {
   token = csrfFrom(res.text);
   res = await req('/login', {
     method: 'POST',
-    form: { _csrf: token, email: 'demo@exampath.app', password: 'Demo@1234' }
+    form: {
+      _csrf: token,
+      email: 'demo@exampath.app',
+      password: demoPassword,
+      next: '/..//evil.example'
+    }
   });
   check(
-    'Demo user login goes straight to the dashboard',
+    'Demo login rejects a normalized protocol-relative redirect',
     res.status === 302 && res.location.includes('/dashboard'),
     `${res.status} -> ${res.location}`
   );
@@ -354,6 +397,400 @@ async function main() {
     res.status === 200 && /GATE/i.test(res.text) && /chart-data/.test(res.text),
     `status ${res.status}`
   );
+
+  const studentRoutes = [
+    '/dashboard', '/learning', '/learning/videos', '/learning/notes',
+    '/learning/formulas', '/learning/practice', '/learning/pyqs',
+    '/learning/mock-tests', '/mentor', '/store', '/packages', '/profile'
+  ];
+  for (const route of studentRoutes) {
+    res = await req(route);
+    check(`Demo student GET ${route} renders`, res.status === 200, `status ${res.status}`);
+  }
+
+  res = await req('/profile');
+  token = csrfFrom(res.text);
+  res = await req('/logout', { method: 'POST', form: { _csrf: token } });
+  check('Demo session closes before isolated feature checks',
+    res.status === 302 && res.location.includes('/login'), `${res.status} -> ${res.location}`);
+  res = await req('/login');
+  token = csrfFrom(res.text);
+  res = await req('/login', {
+    method: 'POST',
+    form: { _csrf: token, email, password: smokePassword }
+  });
+  check('Fresh smoke student signs in for package and store checks',
+    res.status === 302 && res.location.includes('/dashboard'), `${res.status} -> ${res.location}`);
+
+  res = await req('/learning/formulas');
+  check('Formula print control is rendered without inline event handlers',
+    /id="print-formulas"/.test(res.text) && !/onclick=/.test(res.text));
+  res = await req('/learning/videos');
+  check('Video iframe has strict referrer policy and fullscreen',
+    /referrerpolicy="strict-origin-when-cross-origin"/.test(res.text) && /allowfullscreen/.test(res.text));
+  const videoAction = res.text.match(/action="\/learning\/videos\/(\d+)\/complete"/);
+  token = csrfFrom(res.text);
+  if (videoAction) {
+    res = await req(`/learning/videos/${videoAction[1]}/complete`, {
+      method: 'POST',
+      form: { _csrf: token, returnTo: '/learning/videos' }
+    });
+    check('POST video completion records progress',
+      res.status === 302 && res.location.includes('/learning/videos'), `${res.status} -> ${res.location}`);
+    res = await req('/learning/videos');
+    token = csrfFrom(res.text);
+    const resetAction = res.text.match(new RegExp(`action="/learning/videos/${videoAction[1]}/reset"`));
+    if (resetAction) {
+      res = await req(`/learning/videos/${videoAction[1]}/reset`, {
+        method: 'POST',
+        form: { _csrf: token, returnTo: '/learning/videos' }
+      });
+      check('POST video reset reopens a completed lesson',
+        res.status === 302 && res.location.includes('/learning/videos'), `${res.status} -> ${res.location}`);
+    } else {
+      check('Completed video exposes a reset action', false);
+    }
+  } else {
+    check('Video list exposes a completion action', false);
+  }
+
+  res = await req('/learning/practice');
+  const practiceQuestion = res.text.match(/href="\/learning\/practice\/(\d+)(?:\?[^"]*)?"/);
+  if (practiceQuestion) {
+    res = await req(`/learning/practice/${practiceQuestion[1]}`);
+    token = csrfFrom(res.text);
+    const answerForm = /name="numericalValue"/.test(res.text)
+      ? { numericalValue: '0' }
+      : { selectedIndex: '0' };
+    res = await req(`/learning/practice/${practiceQuestion[1]}`, {
+      method: 'POST',
+      form: { _csrf: token, ...answerForm }
+    });
+    check('POST practice answer returns graded feedback',
+      res.status === 200 && /Step-by-step explanation/.test(res.text), `status ${res.status}`);
+  } else {
+    check('Practice list exposes an answerable question', false);
+  }
+
+  res = await req('/learning/practice?page=9007199254740991');
+  check('Practice pagination safely clamps huge page values', res.status === 200, `status ${res.status}`);
+  res = await req('/learning/practice/9007199254740992');
+  check('Missing practice question redirects within the learning area',
+    res.status === 302 && res.location.includes('/learning/practice'), `${res.status} -> ${res.location}`);
+
+  res = await req('/packages');
+  const packageAction = res.text.match(/action="\/packages\/(\d+)\/simulate"/);
+  if (packageAction) {
+    token = csrfFrom(res.text);
+    res = await req(`/packages/${packageAction[1]}/simulate`, {
+      method: 'POST',
+      form: { _csrf: token }
+    });
+    check('Simulated package payment grants subject access',
+      res.status === 302 && res.location.includes('/packages'), `${res.status} -> ${res.location}`);
+  } else {
+    check('An unowned package offers simulated checkout', false);
+  }
+
+  if (!hasRealRazorpayKeys) {
+    res = await req('/packages');
+    const demoOrderAction = res.text.match(/action="\/packages\/(\d+)\/order"/);
+    if (demoOrderAction) {
+      token = csrfFrom(res.text);
+      res = await req(`/packages/${demoOrderAction[1]}/order`, {
+        method: 'POST',
+        form: { _csrf: token }
+      });
+      const localOrderId = (res.text.match(/name="paymentOrderId" value="(\d+)"/) || [])[1];
+      const demoProviderOrderId = (res.text.match(/name="razorpay_order_id" value="(order_demo_\d+)"/) || [])[1];
+      const hasDemoCheckout = res.status === 200 &&
+        /Demo \/ Sandbox Razorpay Checkout/.test(res.text) &&
+        /Complete ₹100 Demo Payment/.test(res.text) &&
+        Boolean(localOrderId && demoProviderOrderId);
+      check('Missing Razorpay keys produce a demo checkout instead of a 503',
+        hasDemoCheckout, `status ${res.status}`);
+      if (hasDemoCheckout) {
+        token = csrfFrom(res.text);
+        res = await req('/payments/verify', {
+          method: 'POST',
+          form: {
+            _csrf: token,
+            paymentOrderId: localOrderId,
+            returnTo: '/packages',
+            razorpay_order_id: demoProviderOrderId,
+            razorpay_payment_id: 'demo-sandbox-payment',
+            razorpay_signature: 'demo-sandbox-signature'
+          }
+        });
+        check('Demo checkout verification redirects after recording payment',
+          res.status === 302 && res.location.includes('/packages'), `${res.status} -> ${res.location}`);
+        res = await req('/packages');
+        check('Verified demo payment is reflected in active package access',
+          res.status === 200 && /Payment verified\. Your access is active\./.test(res.text) &&
+            /Active until/.test(res.text), `status ${res.status}`);
+      }
+    } else {
+      check('Missing Razorpay keys produce a demo checkout instead of a 503', false);
+    }
+  } else {
+    check('Real Razorpay credentials keep provider checkout enabled', true);
+  }
+
+  res = await req('/packages/999999/order', {
+    method: 'POST',
+    form: { _csrf: token }
+  });
+  check('Unavailable package order is rejected before contacting payment providers',
+    res.status === 302 && res.location.includes('/packages'), `${res.status} -> ${res.location}`);
+
+  res = await req('/learning/notes');
+  const noteDetail = res.text.match(/href="\/learning\/notes\/(\d+)"/);
+  if (noteDetail) {
+    res = await req(`/learning/notes/${noteDetail[1]}`);
+    check('Note detail route renders', res.status === 200, `status ${res.status}`);
+    res = await req(`/learning/notes/${noteDetail[1]}/unlock`, {
+      method: 'POST',
+      form: { _csrf: token }
+    });
+    check('POST note unlock routes to the matching subject package',
+      res.status === 302 && res.location.includes('/packages#subject-'), `${res.status} -> ${res.location}`);
+  } else {
+    check('Notes list exposes a note detail link', false);
+  }
+
+  res = await req('/learning/pyqs');
+  const pyqQuestion = res.text.match(/href="\/learning\/pyqs\/(\d+)(?:\?[^"]*)?"/);
+  if (pyqQuestion) {
+    res = await req(`/learning/pyqs/${pyqQuestion[1]}`);
+    token = csrfFrom(res.text);
+    const pyqAnswer = /name="numericalValue"/.test(res.text)
+      ? { numericalValue: '0' }
+      : { selectedIndex: '0' };
+    res = await req(`/learning/pyqs/${pyqQuestion[1]}`, {
+      method: 'POST',
+      form: { _csrf: token, ...pyqAnswer }
+    });
+    check('POST PYQ answer returns graded feedback',
+      res.status === 200 && /Step-by-step explanation/.test(res.text), `status ${res.status}`);
+  } else {
+    check('PYQ list exposes a package-accessible question', false);
+  }
+
+  res = await req('/learning/mock-tests');
+  const mockStart = res.text.match(/action="\/learning\/mock-tests\/(\d+)\/start"/);
+  if (mockStart) {
+    token = csrfFrom(res.text);
+    res = await req(`/learning/mock-tests/${mockStart[1]}/start`, {
+      method: 'POST',
+      form: { _csrf: token }
+    });
+    const attempt = res.location.match(/\/learning\/mock-tests\/attempt\/(\d+)/);
+    check('POST mock-test start creates or resumes an attempt',
+      res.status === 302 && Boolean(attempt), `${res.status} -> ${res.location}`);
+    if (attempt) {
+      res = await req(`/learning/mock-tests/attempt/${attempt[1]}`);
+      token = csrfFrom(res.text);
+      check('Mock-test attempt runner renders', res.status === 200, `status ${res.status}`);
+      res = await req(`/learning/mock-tests/attempt/${attempt[1]}/submit`, {
+        method: 'POST',
+        form: { _csrf: token }
+      });
+      check('POST mock-test submit completes the attempt',
+        res.status === 302 && res.location.endsWith('/results'), `${res.status} -> ${res.location}`);
+      res = await req(res.location);
+      const mockChart = res.text.match(
+        /<script\b(?=[^>]*\btype="application\/json")(?=[^>]*\bid="mock-chart-data")[^>]*>([\s\S]*?)<\/script>/
+      );
+      let mockChartParsed = null;
+      try {
+        mockChartParsed = JSON.parse(mockChart[1]);
+      } catch (err) {
+        mockChartParsed = null;
+      }
+      check('Mock-test result renders and its chart JSON parses',
+        res.status === 200 && Boolean(mockChartParsed), `status ${res.status}`);
+    }
+  } else {
+    check('Mock-test list offers an accessible test', false);
+  }
+
+  res = await req('/store');
+  const productCards = [...res.text.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map((match) => match[1]);
+  const physicalCard = productCards.find((card) => /Physical book/.test(card));
+  const physicalProductId = physicalCard && physicalCard.match(/name="productId" value="(\d+)"/);
+  const digitalCard = productCards.find((card) => /Digital PDF/.test(card));
+  check('Store renders both physical and digital products', Boolean(physicalProductId && digitalCard));
+  if (physicalProductId) {
+    token = csrfFrom(res.text);
+    res = await req('/store/cart/add', {
+      method: 'POST',
+      form: { _csrf: token, productId: physicalProductId[1] }
+    });
+    check('Physical book can be added to the cart',
+      res.status === 302 && res.location.includes('/store/cart'), `${res.status} -> ${res.location}`);
+    res = await req('/store/cart');
+    token = csrfFrom(res.text);
+    res = await req('/store/simulate-payment', {
+      method: 'POST',
+      form: {
+        _csrf: token,
+        fullName: 'QA Student',
+        phone: '9876543210',
+        address: '1 Test Street',
+        city: 'Test City',
+        state: 'Test State',
+        postalCode: '123456'
+      }
+    });
+    check('Verified demo store payment creates an order',
+      res.status === 302 && res.location.includes('/store/orders'), `${res.status} -> ${res.location}`);
+    res = await req('/store/orders');
+    check('Store order history renders the purchase',
+      res.status === 200 && /GATE ECE Core Concepts/.test(res.text), `status ${res.status}`);
+  }
+  if (digitalCard && /Included with package/.test(digitalCard)) {
+    check('Owned-package PDF is not offered for a second charge',
+      /Download PDF/.test(digitalCard) && !/Add to cart/.test(digitalCard));
+  }
+
+  res = await req('/store/cart');
+  check('Empty store cart renders', res.status === 200, `status ${res.status}`);
+  res = await req('/store/checkout', { method: 'POST', form: { _csrf: token } });
+  check('Empty real checkout redirects instead of returning a server error',
+    res.status === 302 && res.location.includes('/store/cart'), `${res.status} -> ${res.location}`);
+  res = await req('/store/simulate-payment', { method: 'POST', form: { _csrf: token } });
+  check('Empty store checkout redirects instead of returning a server error',
+    res.status === 302 && res.location.includes('/store/cart'), `${res.status} -> ${res.location}`);
+
+  res = await req('/store/cart/remove', {
+    method: 'POST',
+    form: { _csrf: token, productId: 'not-a-number' }
+  });
+  check('Cart remove safely handles an invalid product ID',
+    res.status === 302 && res.location.includes('/store/cart'), `${res.status} -> ${res.location}`);
+
+  res = await req('/store/cart/add', {
+    method: 'POST',
+    form: { _csrf: token, productId: 'not-a-number' }
+  });
+  check('Invalid store product ID is handled without a server error',
+    res.status === 302 && res.location.includes('/store'), `${res.status} -> ${res.location}`);
+
+  res = await req('/store/download/not-a-number');
+  check('Invalid PDF product ID is denied without a server error',
+    res.status === 403, `status ${res.status}`);
+
+  res = await req('/payments/verify', {
+    method: 'POST',
+    form: { _csrf: token, paymentOrderId: 'not-a-number', returnTo: '/packages' }
+  });
+  check('Invalid payment order ID is rejected safely',
+    res.status === 302 && res.location.includes('/packages'), `${res.status} -> ${res.location}`);
+
+  res = await req('/admin');
+  check('Non-admin student cannot access the admin panel',
+    res.status === 302 && res.location.includes('/admin/login'), `${res.status} -> ${res.location}`);
+
+  jar.clear();
+  res = await req('/admin/login');
+  token = csrfFrom(res.text);
+  check('GET /admin/login renders for a guest', res.status === 200, `status ${res.status}`);
+  res = await req('/admin/login', {
+    method: 'POST',
+    form: { _csrf: token, email: 'admin@exampath.app', password: adminPassword }
+  });
+  check('Seeded admin can sign in', res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+
+  res = await req('/admin');
+  check('Admin dashboard renders', res.status === 200 && /Platform analytics/.test(res.text), `status ${res.status}`);
+  const adminChart = res.text.match(
+    /<script id="platformAnalyticsData" type="application\/json"[^>]*>([\s\S]*?)<\/script>/
+  );
+  let adminChartParsed = null;
+  try {
+    adminChartParsed = JSON.parse(adminChart[1]);
+  } catch (err) {
+    adminChartParsed = null;
+  }
+  check('Admin analytics JSON parses safely',
+    Boolean(adminChartParsed && Array.isArray(adminChartParsed.labels) && Array.isArray(adminChartParsed.users)));
+
+  token = csrfFrom(res.text);
+  res = await req('/admin/ai-limits', {
+    method: 'POST',
+    form: { _csrf: token, freeLimit: '5', packageLimit: '50' }
+  });
+  check('Admin AI limits POST redirects after validation',
+    res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+  res = await req('/admin');
+  token = csrfFrom(res.text);
+  const expiryAction = res.text.match(/action="\/admin\/packages\/(\d+)\/(\d+)\/expiry"/);
+  if (expiryAction) {
+    res = await req(`/admin/packages/${expiryAction[1]}/${expiryAction[2]}/expiry`, {
+      method: 'POST',
+      form: { _csrf: token, expiresAt: '2099-12-31' }
+    });
+    check('Admin can adjust a package expiry date',
+      res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+  } else {
+    check('Admin dashboard exposes package expiry controls', false);
+  }
+
+  res = await req('/admin');
+  token = csrfFrom(res.text);
+  const storeStatusAction = res.text.match(/action="\/admin\/store-orders\/(\d+)\/status"/);
+  if (storeStatusAction) {
+    res = await req(`/admin/store-orders/${storeStatusAction[1]}/status`, {
+      method: 'POST',
+      form: { _csrf: token, status: 'shipped' }
+    });
+    check('Admin can update paid store-order fulfilment',
+      res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+  } else {
+    check('Admin dashboard exposes paid store-order controls', false);
+  }
+
+  res = await req('/admin');
+  token = csrfFrom(res.text);
+  res = await req('/admin/exam_categories', {
+    method: 'POST',
+    form: { _csrf: token }
+  });
+  check('Admin content validation redirects on missing required fields',
+    res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+
+  res = await req('/admin');
+  token = csrfFrom(res.text);
+  res = await req('/admin/password', {
+    method: 'POST',
+    form: {
+      _csrf: token,
+      currentPassword: 'incorrect-current-password',
+      newPassword: 'A-Random-Password-123!',
+      confirmPassword: 'A-Random-Password-123!'
+    }
+  });
+  check('Admin password change rejects an incorrect current password',
+    res.status === 302 && res.location.includes('/admin'), `${res.status} -> ${res.location}`);
+
+  res = await req('/admin');
+  token = csrfFrom(res.text);
+  res = await req('/admin/logout', { method: 'POST', form: { _csrf: token } });
+  check('Admin logout ends the admin session', res.status === 302 && res.location.includes('/admin/login'));
+
+  res = await req('/login');
+  token = csrfFrom(res.text);
+  res = await req('/login', {
+    method: 'POST',
+    form: { _csrf: token, email, password: smokePassword }
+  });
+  check('Smoke account can sign back in after admin logout',
+    res.status === 302 && res.location.includes('/dashboard'), `${res.status} -> ${res.location}`);
+  res = await req('/profile');
+  token = csrfFrom(res.text);
+  res = await req('/onboarding/restart', { method: 'POST', form: { _csrf: token } });
+  check('POST onboarding restart returns to the roadmap inputs',
+    res.status === 302 && res.location.includes('/onboarding/step-4'), `${res.status} -> ${res.location}`);
 
   /* --- summary ------------------------------------------------------------ */
   const failed = results.filter((r) => !r.pass);

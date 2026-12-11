@@ -5,6 +5,7 @@ const router = express.Router();
 const db = require('../db');
 const learningService = require('../services/learning-service');
 const packageService = require('../services/package-service');
+const storeService = require('../services/store-service');
 const quizService = require('../services/quiz-service');
 const planService = require('../services/plan-service');
 const { requireOnboarded } = require('../middleware/auth');
@@ -21,6 +22,24 @@ router.get('/', requireOnboarded, (req, res) => {
   const unlocked = new Set(packages.map((row) => row.subject_id));
   const feed = learningService.lessonFeed(req.user.id, context.branchId);
   const practice = quizService.practiceStats(req.user.id);
+  const storeRows = storeService.orderHistory(req.user.id);
+  const storeOrders = [...new Map(storeRows.map((row) => [row.id, {
+    ...row,
+    items: storeRows.filter((item) => item.id === row.id)
+  }])).values()];
+  const purchaseHistory = db.prepare(
+    `SELECT po.id, po.order_type, po.amount_inr, po.status, po.created_at,
+            s.name AS subject_name, so.id AS store_order_id,
+            so.status AS fulfillment_status, MAX(ag.expires_at) AS expires_at
+       FROM payment_orders po
+  LEFT JOIN subjects s ON s.id = po.subject_id
+  LEFT JOIN payments payment ON payment.payment_order_id = po.id
+  LEFT JOIN access_grants ag ON ag.payment_id = payment.id
+  LEFT JOIN store_orders so ON so.id = po.store_order_id
+      WHERE po.user_id = ?
+      GROUP BY po.id
+      ORDER BY po.id DESC`
+  ).all(req.user.id);
 
   const mocks = db
     .prepare(
@@ -35,6 +54,8 @@ router.get('/', requireOnboarded, (req, res) => {
     prefs: req.prefs,
     context,
     packages: packages.map((row) => ({ ...row, prettyExpiry: formatDate(row.expires_at.slice(0, 10)) })),
+    storeOrders,
+    purchaseHistory,
     expiring: packageService.expiringPackages(req.user.id, 7),
     languageName: LANGUAGE_NAMES[(req.prefs && req.prefs.language) || 'en'] || 'English',
     plan: context.plan ? planService.planSummary(context.plan) : null,

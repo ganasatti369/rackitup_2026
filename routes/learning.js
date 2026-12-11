@@ -6,7 +6,10 @@ const learningService = require('../services/learning-service');
 const packageService = require('../services/package-service');
 const quizService = require('../services/quiz-service');
 const mockService = require('../services/mock-service');
+const storeService = require('../services/store-service');
 const { requireOnboarded } = require('../middleware/auth');
+const { attachPackageAccess, requireSubjectPackage } = require('../middleware/paid-access');
+const { parseNoteSections } = require('../utils/note-content');
 
 const MAX_PAGE = 50;
 
@@ -18,7 +21,7 @@ function loadContext(req) {
 
 function toInt(value) {
   const n = Number(value);
-  return Number.isInteger(n) && n > 0 ? n : null;
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
 function filterQuery(filters) {
@@ -60,7 +63,8 @@ router.get('/', requireOnboarded, (req, res) => {
     modules,
     stats: feed.stats,
     packages,
-    unlockedCount: unlocked.size
+    unlockedCount: unlocked.size,
+    recommendedBooks: storeService.recommendedReferenceBooks(context)
   });
 });
 
@@ -147,16 +151,22 @@ router.get('/notes/:id', requireOnboarded, (req, res) => {
   }
 
   const { unlocked } = loadContext(req);
-  const isLocked = Boolean(note.is_premium) && !unlocked.has(note.subject_id);
+  const isLocked = !unlocked.has(note.subject_id);
+  note.sections = parseNoteSections(note.body, note.summary);
   const pkg = packageService.branchPackages(req.user.id, note.branch_id).find(
     (row) => row.subject_id === note.subject_id
   );
+  const recommendedBooks = storeService.recommendedReferenceBooks({
+    examId: note.exam_id,
+    branchId: note.branch_id
+  });
 
   res.render('learning/note-detail', {
     title: note.title,
     note,
     isLocked,
-    pkg
+    pkg,
+    recommendedBooks
   });
 });
 
@@ -164,33 +174,33 @@ router.post('/notes/:id/unlock', requireOnboarded, (req, res) => {
   const noteId = toInt(req.params.id);
   const note = noteId ? learningService.noteById(noteId) : null;
   if (!note) return res.redirect('/learning/notes');
-
-  const granted = packageService.grantPackage(req.user.id, note.subject_id);
-  req.session.flash = granted
-    ? {
-        type: 'success',
-        message: `Demo unlock: ${granted.name} is active until ${granted.expiresAt}. No payment was taken.`
-      }
-    : { type: 'danger', message: 'That package is not available yet.' };
-
-  return res.redirect(`/learning/notes/${note.id}`);
+  return res.redirect(`/packages#subject-${note.subject_id}`);
 });
 
 /* ------------------------------------------------------------- formulas --- */
 
-router.get('/formulas', requireOnboarded, (req, res) => {
+router.get('/formulas', requireOnboarded, attachPackageAccess, (req, res) => {
   const { context } = loadContext(req);
+  const unlocked = req.activeSubjectIds;
   if (!context.branchId) return branchGuard(res, context);
 
   const subjectId = toInt(req.query.subject);
   const topicId = toInt(req.query.topic);
-  const feed = learningService.formulaFeed(context.branchId, { subjectId, topicId });
+  const rawFeed = learningService.formulaFeed(context.branchId, { subjectId, topicId });
+  const allowedSubjects = rawFeed.subjects.filter((subject) => unlocked.has(subject.id));
+  const feed = {
+    subjects: allowedSubjects,
+    stats: { total: allowedSubjects.reduce((sum, subject) =>
+      sum + subject.topics.reduce((topicSum, topic) => topicSum + topic.formulas.length, 0), 0) }
+  };
 
   res.render('learning/formulas', {
     title: 'Important formulas',
     context,
     feed,
     subjects: learningService.subjectsForBranch(context.branchId),
+    packages: packageService.branchPackages(req.user.id, context.branchId),
+    unlocked,
     subjectId,
     topicId
   });
@@ -199,8 +209,16 @@ router.get('/formulas', requireOnboarded, (req, res) => {
 /* ------------------------------------------------------- practice + pyqs --- */
 
 function mountQuiz(source, basePath, viewName, pageTitle) {
-  router.get(basePath, requireOnboarded, (req, res) => {
+  const subjectGuard = source === 'pyq'
+    ? requireSubjectPackage((req) => {
+        const question = quizService.getQuestion(toInt(req.params.id));
+        return question ? question.subject_id : null;
+      })
+    : (req, res, next) => next();
+
+  router.get(basePath, requireOnboarded, attachPackageAccess, (req, res) => {
     const { context } = loadContext(req);
+    const unlocked = req.activeSubjectIds;
     if (!context.branchId) return branchGuard(res, context);
 
     const filters = {
@@ -210,12 +228,17 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       topicId: toInt(req.query.topic),
       year: toInt(req.query.year),
       difficulty: ['easy', 'medium', 'hard'].includes(req.query.difficulty) ? req.query.difficulty : null,
-      source
+      source,
+      subjectIds: source === 'pyq' ? Array.from(unlocked) : undefined
     };
 
-    const page = Math.max(1, Number(req.query.page) || 1);
     const total = quizService.countQuestions(filters);
     const limit = 10;
+    const pages = Math.max(1, Math.ceil(total / limit));
+    const requestedPage = Number(req.query.page);
+    const page = Number.isSafeInteger(requestedPage)
+      ? Math.min(pages, Math.max(1, requestedPage))
+      : 1;
     const offset = (page - 1) * limit;
 
     const questions = quizService.listQuestions({ ...filters, limit, offset });
@@ -230,21 +253,22 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       options,
       total,
       page,
-      pages: Math.max(1, Math.ceil(total / limit)),
-      basePath
+      pages,
+      basePath: `/learning${basePath}`
     });
   });
 
-  router.get(`${basePath}/:id`, requireOnboarded, (req, res) => {
+  router.get(`${basePath}/:id`, requireOnboarded, attachPackageAccess, subjectGuard, (req, res) => {
     const questionId = toInt(req.params.id);
     const question = questionId ? quizService.getQuestion(questionId) : null;
 
     if (!question) {
       req.session.flash = { type: 'warning', message: 'That question no longer exists.' };
-      return res.redirect(basePath);
+      return res.redirect(`/learning${basePath}`);
     }
 
     const { context } = loadContext(req);
+    const unlocked = req.activeSubjectIds;
     const filters = {
       branchId: context.branchId,
       examId: context.examId,
@@ -252,7 +276,8 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       topicId: toInt(req.query.topic),
       year: toInt(req.query.year),
       difficulty: ['easy', 'medium', 'hard'].includes(req.query.difficulty) ? req.query.difficulty : null,
-      source
+      source,
+      subjectIds: source === 'pyq' ? Array.from(unlocked) : undefined
     };
 
     res.render('learning/question', {
@@ -261,24 +286,25 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       question,
       filters,
       query: filterQuery(filters),
-      basePath,
       result: null,
       previous: null,
       nextId: null,
-      pageTitle
+      pageTitle,
+      basePath: `/learning${basePath}`
     });
   });
 
-  router.post(`${basePath}/:id`, requireOnboarded, (req, res) => {
+  router.post(`${basePath}/:id`, requireOnboarded, attachPackageAccess, subjectGuard, (req, res) => {
     const questionId = toInt(req.params.id);
     const question = questionId ? quizService.getQuestion(questionId) : null;
 
     if (!question) {
       req.session.flash = { type: 'warning', message: 'That question no longer exists.' };
-      return res.redirect(basePath);
+      return res.redirect(`/learning${basePath}`);
     }
 
     const { context } = loadContext(req);
+    const unlocked = req.activeSubjectIds;
     const filters = {
       branchId: context.branchId,
       examId: context.examId,
@@ -286,7 +312,8 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       topicId: toInt(req.body.topic),
       year: toInt(req.body.year),
       difficulty: ['easy', 'medium', 'hard'].includes(req.body.difficulty) ? req.body.difficulty : null,
-      source
+      source,
+      subjectIds: source === 'pyq' ? Array.from(unlocked) : undefined
     };
 
     const selectedIndex =
@@ -331,7 +358,8 @@ function mountQuiz(source, basePath, viewName, pageTitle) {
       },
       previous,
       nextId,
-      pageTitle
+      pageTitle,
+      basePath: `/learning${basePath}`
     });
   });
 }
@@ -341,25 +369,36 @@ mountQuiz('pyq', '/pyqs', 'learning/pyqs', 'Previous year questions');
 
 /* ----------------------------------------------------------- mock tests --- */
 
-router.get('/mock-tests', requireOnboarded, (req, res) => {
+router.get('/mock-tests', requireOnboarded, attachPackageAccess, (req, res) => {
   const { context } = loadContext(req);
   if (!context.examId) return branchGuard(res, context);
 
-  const tests = mockService.listTests({
+  const unlocked = req.activeSubjectIds;
+  const allTests = mockService.listTests({
     examId: context.examId,
     branchId: context.branchId,
     userId: req.user.id
   });
+  const tests = allTests.filter((test) => !test.subject_id || unlocked.has(test.subject_id));
+  const lockedTests = allTests.filter((test) => test.subject_id && !unlocked.has(test.subject_id));
 
   res.render('learning/mock-tests', {
     title: 'Mock tests',
     context,
     tests,
+    lockedTests,
     recent: mockService.recentAttempts(req.user.id, 5)
   });
 });
 
-router.post('/mock-tests/:id/start', requireOnboarded, (req, res) => {
+router.post(
+  '/mock-tests/:id/start',
+  requireOnboarded,
+  requireSubjectPackage((req) => {
+    const test = mockService.getTest(toInt(req.params.id));
+    return test ? test.subject_id : null;
+  }),
+  (req, res) => {
   const testId = toInt(req.params.id);
   const test = testId ? mockService.getTest(testId) : null;
 
@@ -367,12 +406,21 @@ router.post('/mock-tests/:id/start', requireOnboarded, (req, res) => {
     req.session.flash = { type: 'warning', message: 'That test is not available.' };
     return res.redirect('/learning/mock-tests');
   }
-
   const attempt = mockService.startOrResume(req.user.id, test.id);
   return res.redirect(`/learning/mock-tests/attempt/${attempt.id}`);
-});
+  }
+);
 
-router.get('/mock-tests/attempt/:attemptId', requireOnboarded, (req, res) => {
+router.get(
+  '/mock-tests/attempt/:attemptId',
+  requireOnboarded,
+  requireSubjectPackage((req) => {
+    const attempt = mockService.getAttempt(req.user.id, toInt(req.params.attemptId));
+    if (!attempt || attempt.status === 'submitted') return null;
+    const test = mockService.getTest(attempt.mock_test_id);
+    return test ? test.subject_id : null;
+  }),
+  (req, res) => {
   const attemptId = toInt(req.params.attemptId);
   const attempt = attemptId ? mockService.getAttempt(req.user.id, attemptId) : null;
 
@@ -387,7 +435,6 @@ router.get('/mock-tests/attempt/:attemptId', requireOnboarded, (req, res) => {
 
   const test = mockService.getTest(attempt.mock_test_id);
   if (!test) return res.redirect('/learning/mock-tests');
-
   const remaining = mockService.remainingSeconds(attempt, test);
 
   // A reload after the clock ran out still has to close the attempt.
@@ -404,7 +451,8 @@ router.get('/mock-tests/attempt/:attemptId', requireOnboarded, (req, res) => {
     questions: mockService.testQuestions(test.id),
     remaining
   });
-});
+  }
+);
 
 router.post('/mock-tests/attempt/:attemptId/submit', requireOnboarded, (req, res) => {
   const attemptId = toInt(req.params.attemptId);

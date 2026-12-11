@@ -59,6 +59,22 @@
       </div>
     <% } %>
 
+    <% if (lockedTests && lockedTests.length) { %>
+      <h2 class="h6 mt-4 mb-2">Subject tests in packages</h2>
+      <div class="row g-3">
+        <% lockedTests.forEach(function (test) { %>
+          <div class="col-md-6">
+            <div class="panel h-100">
+              <span class="badge badge-warning-soft"><i class="bi bi-lock me-1"></i>Subject package</span>
+              <h2 class="h6 mt-2"><%= test.title %></h2>
+              <p class="small text-muted mb-0"><%= test.subject_name %> &middot; <%= test.question_count %> questions</p>
+              <a class="btn btn-sm btn-outline-primary mt-3" href="/packages#subject-<%= test.subject_id %>">View package</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+
     <% if (recent.length) { %>
       <h2 class="h6 mt-5 mb-2">Recent results</h2>
       <div class="panel">

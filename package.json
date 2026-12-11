@@ -2,7 +2,7 @@
   "name": "exampath",
   "version": "1.0.0",
   "private": true,
-  "description": "Personalised competitive exam preparation platform - Phase 1",
+  "description": "Personalised competitive exam preparation platform",
   "main": "server.js",
   "engines": {
     "node": ">=20"

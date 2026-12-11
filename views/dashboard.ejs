@@ -67,7 +67,7 @@
       </div>
       <% if (plan) { %>
         <div class="dash-hero-ring">
-          <div class="ring" style="--pct: <%= plan.progress_percent %>%">
+          <div class="ring range-progress" data-range-value="<%= plan.progress_percent %>" data-range-min="0" data-range-max="100" style="--pct: <%= plan.progress_percent %>%">
             <div class="ring-inner">
               <span class="ring-value"><%= plan.progress_percent %>%</span>
               <span class="ring-label">complete</span>
@@ -79,6 +79,10 @@
         </div>
       <% } %>
     </header>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-outline-primary btn-sm" href="/store"><i class="bi bi-shop me-1"></i>Study Store</a>
+      <a class="btn btn-outline-secondary btn-sm" href="/packages"><i class="bi bi-unlock me-1"></i>Subject packages</a>
+    </div>
 
     <% if (!exam) { %>
       <div class="empty-state mt-4">
@@ -131,8 +135,8 @@
               <span class="text-muted">Topic completion</span>
               <span class="fw-semibold"><%= continueLearning.percent %>%</span>
             </div>
-            <div class="progress" style="height: 7px">
-              <div class="progress-bar" style="width: <%= continueLearning.percent %>%"></div>
+            <div class="progress range-progress" style="height: 7px">
+              <div class="progress-bar range-progress-bar" data-range-value="<%= continueLearning.percent %>" data-range-min="0" data-range-max="100" role="progressbar" aria-valuenow="<%= continueLearning.percent %>" aria-valuemin="0" aria-valuemax="100" style="width: <%= continueLearning.percent %>%"></div>
             </div>
             <p class="small text-muted mt-2 mb-0">
               <%= continueLearning.topicDone %> of <%= continueLearning.topicTotal %> lessons in this topic &middot;
@@ -245,12 +249,14 @@
         <div class="col-lg-6">
           <div class="panel h-100">
             <h2 class="h6 mb-3">Topics per subject</h2>
+            <%- include('partials/chart-range-legend') %>
             <div class="chart-box"><canvas id="subjectChart" aria-label="Completed and remaining topics per subject" role="img"></canvas></div>
           </div>
         </div>
         <div class="col-lg-6">
           <div class="panel h-100">
             <h2 class="h6 mb-3">Planned vs completed hours</h2>
+            <%- include('partials/chart-range-legend') %>
             <div class="chart-box"><canvas id="weekChart" aria-label="Planned and completed hours per week" role="img"></canvas></div>
           </div>
         </div>
@@ -266,12 +272,13 @@
             <ul class="subject-list">
               <% subjects.forEach(function (subject) { %>
                 <li>
+                  <% var subjectProgress = subject.total ? Math.round((subject.done / subject.total) * 100) : 0; %>
                   <div class="d-flex justify-content-between small">
                     <span><%= subject.title %></span>
                     <span class="text-muted"><%= subject.done %>/<%= subject.total %> &middot; <%= subject.hours %> h</span>
                   </div>
                   <div class="progress mt-1" style="height: 6px">
-                    <div class="progress-bar" style="width: <%= subject.total ? Math.round((subject.done / subject.total) * 100) : 0 %>%"></div>
+                    <div class="progress-bar range-progress-bar" data-range-value="<%= subjectProgress %>" data-range-min="0" data-range-max="100" role="progressbar" aria-valuenow="<%= subjectProgress %>" aria-valuemin="0" aria-valuemax="100" style="width: <%= subjectProgress %>%"></div>
                   </div>
                 </li>
               <% }); %>
@@ -339,8 +346,8 @@
 </section>
 
 <% if (chartJson) { %>
-  <script type="application/json" id="chart-data"><%- chartJson.replace(/</g, '\\u003c') %></script>
-  <%- include('partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/dashboard.js'] }) %>
+  <script type="application/json" id="chart-data" nonce="<%= cspNonce %>"><%- chartJson.replace(/</g, '\\u003c') %></script>
+  <%- include('partials/footer', { scripts: ['/vendor/chartjs/chart.umd.js', '/js/chart-colors.js?v=range-colors-2', '/js/dashboard.js?v=range-colors-2'] }) %>
 <% } else { %>
-  <%- include('partials/footer') %>
+  <%- include('partials/footer', { scripts: ['/js/chart-colors.js?v=range-colors-2'] }) %>
 <% } %>

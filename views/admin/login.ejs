@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <div class="panel mx-auto" style="max-width: 440px">
+      <span class="eyebrow">ExamPath administration</span>
+      <h1 class="h4 mt-2">Admin sign in</h1>
+      <% if (errors.credentials) { %><div class="alert alert-danger"><%= errors.credentials %></div><% } %>
+      <form method="post" action="/admin/login">
+        <%- include('../partials/csrf-field') %>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

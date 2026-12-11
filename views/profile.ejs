@@ -77,6 +77,57 @@
       </div>
     <% } %>
 
+    <h2 class="h6 mt-4 mb-2">All payment orders</h2>
+    <% if (!purchaseHistory.length) { %>
+      <p class="small text-muted">No payment orders yet.</p>
+    <% } else { %>
+      <div class="panel">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Order</th><th>Type / item</th><th>Amount</th><th>Status</th><th>Package expiry / fulfilment</th></tr></thead>
+            <tbody>
+              <% purchaseHistory.forEach(function (order) { %>
+                <tr>
+                  <td>#<%= order.id %><br><span class="small text-muted"><%= order.created_at %></span></td>
+                  <td><%= order.order_type === 'package' ? `Subject package · ${order.subject_name || ''}` : `Study Store · #${order.store_order_id || ''}` %></td>
+                  <td>₹<%= order.amount_inr %></td>
+                  <td><%= order.status %></td>
+                  <td><%= order.order_type === 'package' ? (order.expires_at || 'Not active') : (order.fulfillment_status || 'Pending') %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+      <h2 class="h6 mb-0">Study Store orders</h2>
+      <a class="btn btn-sm btn-outline-secondary" href="/store">Open Study Store</a>
+    </div>
+    <% if (!storeOrders.length) { %>
+      <p class="small text-muted">No Study Store orders yet.</p>
+    <% } else { %>
+      <div class="panel">
+        <ul class="result-list">
+          <% storeOrders.forEach(function (order) { %>
+            <li>
+              <div>
+                <span class="d-block small fw-semibold">Order #<%= order.id %> &middot; ₹<%= order.total_amount_inr %></span>
+                <span class="small text-muted"><%= order.items.map(function (item) { return item.title; }).join(', ') %></span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge <%= order.payment_status === 'paid' ? 'badge-success-soft' : 'badge-warning-soft' %>">
+                  <%= order.payment_status %> · <%= order.status %>
+                </span>
+                <a class="btn btn-sm btn-outline-secondary" href="/store/orders">Details</a>
+              </div>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+
     <div class="panel mt-3">
       <h2 class="h6 mb-2">Session</h2>
       <p class="small text-muted">

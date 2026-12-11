@@ -1,0 +1,247 @@
+<%- include('../partials/head', { title: title }) %>
+<section class="section">
+  <div class="container">
+    <header class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="eyebrow">ExamPath control room</span>
+        <h1 class="h3 mt-2 mb-1">Platform administration</h1>
+        <p class="text-muted mb-0"><%= admin.email %> &middot; <span class="text-capitalize"><%= admin.role.replace('_', ' ') %></span></p>
+      </div>
+      <form method="post" action="/admin/logout">
+        <%- include('../partials/csrf-field') %>
+        <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+      </form>
+    </header>
+    <details class="panel mb-4">
+      <summary class="small fw-semibold">Change admin password</summary>
+      <form method="post" action="/admin/password" class="row g-2 mt-2">
+        <%- include('../partials/csrf-field') %>
+        <div class="col-md-4"><label class="form-label" for="currentPassword">Current password</label><input class="form-control" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></div>
+        <div class="col-md-4"><label class="form-label" for="newPassword">New password</label><input class="form-control" id="newPassword" name="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div>
+        <div class="col-md-4"><label class="form-label" for="confirmPassword">Confirm password</label><input class="form-control" id="confirmPassword" name="confirmPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Update password</button></div>
+      </form>
+    </details>
+
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3"><div class="panel"><span class="small text-muted">Students</span><strong class="d-block h3 mb-0"><%= metrics.students %></strong></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="panel"><span class="small text-muted">Active packages</span><strong class="d-block h3 mb-0"><%= metrics.activePackages %></strong></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="panel"><span class="small text-muted">Store orders</span><strong class="d-block h3 mb-0"><%= metrics.storeOrders %></strong></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="panel"><span class="small text-muted">Pending payments</span><strong class="d-block h3 mb-0"><%= metrics.pendingOrders %></strong></div></div>
+    </div>
+
+    <div class="panel mb-4">
+      <h2 class="h5">Platform analytics</h2>
+      <%- include('../partials/chart-range-legend') %>
+      <canvas id="platformAnalytics" aria-label="Monthly student and package payment counts"></canvas>
+      <script id="platformAnalyticsData" type="application/json" nonce="<%= cspNonce %>"><%- chartDataJson %></script>
+    </div>
+    <script src="/js/chart-colors.js?v=range-colors-2"></script>
+    <script src="/vendor/chartjs/chart.umd.js"></script>
+    <script nonce="<%= cspNonce %>">
+      (function () {
+        var target = document.getElementById('platformAnalytics');
+        var source = document.getElementById('platformAnalyticsData');
+        var data = JSON.parse(source.textContent);
+        var colorHelper = window.ExamPathChartColors;
+        function colorsFor(values) {
+          var numbers = values.map(Number).filter(Number.isFinite);
+          var min = numbers.length ? Math.min.apply(null, numbers) : 0;
+          var max = numbers.length ? Math.max.apply(null, numbers) : 0;
+          return values.map(function (value) { return colorHelper.getRangeColor(value, min, max); });
+        }
+        var userColors = colorsFor(data.users);
+        var paymentColors = colorsFor(data.packagePayments);
+        new Chart(target, {
+          type: 'bar',
+          data: {
+            labels: data.labels,
+            datasets: [
+              {
+                label: 'New students',
+                data: data.users,
+                backgroundColor: userColors.map(function (color) { return color.background; }),
+                borderColor: userColors.map(function (color) { return color.border; }),
+                borderWidth: 1
+              },
+              {
+                label: 'Verified package payments',
+                data: data.packagePayments,
+                backgroundColor: paymentColors.map(function (color) { return color.background; }),
+                borderColor: paymentColors.map(function (color) { return color.border; }),
+                borderWidth: 1
+              }
+            ]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+      })();
+    </script>
+
+    <% if (admin.role === 'admin') { %>
+      <div class="panel mb-4">
+        <h2 class="h5">AI usage limits</h2>
+        <p class="small text-muted">Limits reset each UTC day. Paid quota applies only to the matching subject with an active package.</p>
+        <form method="post" action="/admin/ai-limits" class="row g-2 align-items-end">
+          <%- include('../partials/csrf-field') %>
+          <div class="col-sm-4"><label class="form-label" for="freeLimit">Free doubts/day</label><input class="form-control" id="freeLimit" name="freeLimit" type="number" min="1" max="1000" value="<%= limits.free_limit %>" required></div>
+          <div class="col-sm-4"><label class="form-label" for="packageLimit">Package doubts/day</label><input class="form-control" id="packageLimit" name="packageLimit" type="number" min="1" max="10000" value="<%= limits.package_limit %>" required></div>
+          <div class="col-sm-4"><button class="btn btn-primary" type="submit">Save limits</button></div>
+        </form>
+      </div>
+
+      <div class="panel mb-4">
+        <h2 class="h5">Package purchases and expiry</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Student</th><th>Subject</th><th>Expires</th><th>Demo expiry adjustment</th></tr></thead>
+            <tbody>
+              <% packageGrants.forEach(function (grant) { %>
+                <tr>
+                  <td><strong><%= grant.full_name %></strong><br><span class="small text-muted"><%= grant.email %> · #<%= grant.user_id %></span></td>
+                  <td><%= grant.subject_name %></td>
+                  <td><%= grant.expires_at ? grant.expires_at.slice(0, 10) : '-' %></td>
+                  <td>
+                    <form method="post" action="/admin/packages/<%= grant.user_id %>/<%= grant.subject_id %>/expiry" class="d-flex gap-1">
+                      <%- include('../partials/csrf-field') %>
+                      <input class="form-control form-control-sm" name="expiresAt" type="date" value="<%= grant.expires_at ? grant.expires_at.slice(0, 10) : today %>" required>
+                      <button class="btn btn-sm btn-outline-primary" type="submit">Set</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }); %>
+              <% if (!packageGrants.length) { %><tr><td colspan="4" class="text-muted">No subject package purchases recorded.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h2 class="h5">Verified payments</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Student</th><th>Type</th><th>Item</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+              <% purchases.forEach(function (purchase) { %>
+                <tr>
+                  <td><%= purchase.full_name %><br><span class="small text-muted"><%= purchase.email %></span></td>
+                  <td><%= purchase.order_type %></td>
+                  <td><%= purchase.subject_name || `Order #${purchase.payment_order_id}` %></td>
+                  <td>₹<%= purchase.amount_inr %></td>
+                  <td><%= purchase.status %></td>
+                  <td><%= purchase.created_at %></td>
+                </tr>
+              <% }); %>
+              <% if (!purchases.length) { %><tr><td colspan="6" class="text-muted">No payment orders recorded.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h2 class="h5">Store order fulfilment</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Order</th><th>Student</th><th>Total</th><th>Payment</th><th>Fulfilment</th><th>Update status</th></tr></thead>
+            <tbody>
+              <% storeOrders.forEach(function (order) { %>
+                <tr>
+                  <td>#<%= order.id %></td><td><%= order.full_name %><br><span class="small text-muted"><%= order.email %></span></td>
+                  <td>₹<%= order.total_amount_inr %></td><td><%= order.payment_status %></td><td><%= order.status %></td>
+                  <td>
+                    <% if (order.payment_status === 'paid') { %>
+                      <form method="post" action="/admin/store-orders/<%= order.id %>/status" class="d-flex gap-1">
+                        <%- include('../partials/csrf-field') %>
+                        <select class="form-select form-select-sm" name="status">
+                          <% ['placed','confirmed','shipped','delivered','cancelled'].forEach(function (status) { %>
+                            <option value="<%= status %>" <%= order.status === status ? 'selected' : '' %>><%= status %></option>
+                          <% }); %>
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+              <% if (!storeOrders.length) { %><tr><td colspan="6" class="text-muted">No store orders recorded.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <h2 class="h4 mt-5 mb-3">Curriculum and content</h2>
+    <p class="small text-muted">Create and edit records by database ID. Use the parent IDs shown in the related tables. Rich text is escaped on display; no HTML is executed.</p>
+    <% entities.forEach(function (entity) { %>
+      <section class="panel mb-3" id="<%= entity.slug %>">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <h3 class="h6 mb-0"><%= entity.label %></h3>
+          <span class="small text-muted"><%= entity.rows.length %> latest records</span>
+        </div>
+        <details class="mt-3" <%= entity.editing ? 'open' : '' %>>
+          <summary class="small fw-semibold"><%= entity.editing ? `Edit record #${entity.editing.id}` : `Add / edit ${entity.label.toLowerCase()}` %></summary>
+          <form method="post" action="/admin/<%= entity.slug %>" class="row g-2 mt-2">
+            <%- include('../partials/csrf-field') %>
+            <% if (entity.editing) { %><input type="hidden" name="id" value="<%= entity.editing.id %>"><% } %>
+            <% entity.fields.forEach(function (field) {
+              var fieldName = field[0];
+              var fieldLabel = field[1];
+              var fieldType = field[2];
+              var fieldRequired = Boolean(field[3]);
+              var value = entity.editing ? entity.editing[fieldName] : '';
+              var options = fieldType.indexOf('ref:') === 0 ? references[fieldType.slice(4)] : [];
+            %>
+              <div class="<%= fieldType === 'long' ? 'col-12' : 'col-sm-6 col-xl-4' %>">
+                <% if (fieldType === 'bool') { %>
+                  <div class="form-check mt-4">
+                    <input class="form-check-input" id="<%= entity.slug %>_<%= fieldName %>" name="<%= fieldName %>" type="checkbox" value="1" <%= Number(value) === 1 ? 'checked' : '' %>>
+                    <label class="form-check-label" for="<%= entity.slug %>_<%= fieldName %>"><%= fieldLabel %></label>
+                  </div>
+                <% } else { %>
+                  <label class="form-label" for="<%= entity.slug %>_<%= fieldName %>"><%= fieldLabel %></label>
+                  <% if (fieldType.indexOf('ref:') === 0) { %>
+                    <select class="form-select" id="<%= entity.slug %>_<%= fieldName %>" name="<%= fieldName %>" <%= fieldRequired ? 'required' : '' %>>
+                      <option value="">Select…</option>
+                      <% options.forEach(function (option) { %><option value="<%= option.id %>" <%= Number(value) === option.id ? 'selected' : '' %>><%= option.name %> (#<%= option.id %>)</option><% }); %>
+                    </select>
+                  <% } else if (fieldType === 'long') { %>
+                    <textarea class="form-control" id="<%= entity.slug %>_<%= fieldName %>" name="<%= fieldName %>" rows="3" maxlength="<%= fieldName === 'download_content' ? 100000 : 10000 %>" <%= fieldRequired ? 'required' : '' %>><%= value === null || value === undefined ? '' : value %></textarea>
+                    <% if (entity.slug === 'notes' && fieldName === 'body') { %>
+                      <p class="form-text mb-0">Use JSON sections named overview, coreConcepts, keyPoints, essentialFormulas, solvedExamples, examTraps, revisionChecklist, and quickSummary. HTML is escaped on display.</p>
+                    <% } %>
+                  <% } else { %>
+                    <input class="form-control" id="<%= entity.slug %>_<%= fieldName %>" name="<%= fieldName %>"
+                           type="<%= ['int','float'].includes(fieldType) ? 'number' : 'text' %>"
+                           <%= fieldType === 'float' ? 'step="any"' : '' %>
+                           <%= fieldType === 'int' || fieldType.indexOf('ref:') === 0 ? 'step="1"' : '' %>
+                           value="<%= value === null || value === undefined ? '' : value %>"
+                           <%= fieldRequired ? 'required' : '' %>>
+                  <% } %>
+                <% } %>
+              </div>
+            <% }); %>
+            <div class="col-12"><button class="btn btn-primary" type="submit"><%= entity.editing ? 'Save changes' : 'Create record' %></button></div>
+          </form>
+        </details>
+        <div class="table-responsive mt-3">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>ID</th><% entity.fields.slice(0, 4).forEach(function (field) { %><th><%= field[1] %></th><% }); %><th></th></tr></thead>
+            <tbody>
+              <% entity.rows.forEach(function (row) { %>
+                <tr>
+                  <td><%= row.id %></td>
+                  <% entity.fields.slice(0, 4).forEach(function (field) { var value = row[field[0]]; %>
+                    <td><%= String(value === null || value === undefined ? '' : value).slice(0, 100) %></td>
+                  <% }); %>
+                  <td><a class="btn btn-sm btn-outline-secondary" href="/admin?edit=<%= entity.slug %>:<%= row.id %>#<%= entity.slug %>">Edit</a></td>
+                </tr>
+              <% }); %>
+              <% if (!entity.rows.length) { %><tr><td colspan="6" class="text-muted">No records yet.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% }); %>
+  </div>
+</section>
+<%- include('../partials/footer') %>
