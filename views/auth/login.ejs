@@ -9,14 +9,14 @@
           <h1 class="h3 mt-2 mb-1">Sign in</h1>
           <p class="text-muted mb-4">Pick up your plan where you left it.</p>
 
-          <form method="post" action="/login" novalidate>
+          <form method="post" action="/login" id="loginForm" novalidate>
             <%- include('../partials/csrf-field') %>
             <% if (next) { %><input type="hidden" name="next" value="<%= next %>"><% } %>
 
             <div class="mb-3">
               <label for="email" class="form-label">Email address</label>
               <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>"
-                     id="email" name="email" value="<%= old.email || '' %>"
+                     id="email" name="email" value="<%= old?.email || '' %>"
                      autocomplete="email" required>
               <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email.msg %></div><% } %>
             </div>
@@ -44,5 +44,19 @@
     </div>
   </div>
 </section>
+
+<script>
+  // Trim the email field on submit so a pasted address with a trailing space never
+  // reaches the server. The server trims again; this only avoids a pointless round trip.
+  (function () {
+    'use strict';
+    var form = document.getElementById('loginForm');
+    if (!form) return;
+    form.addEventListener('submit', function () {
+      var input = form.querySelector('input[name="email"]');
+      if (input) input.value = input.value.trim();
+    });
+  })();
+</script>
 
 <%- include('../partials/footer') %>

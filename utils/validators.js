@@ -18,7 +18,7 @@ const registerRules = [
     .toLowerCase()
     .isLength({ max: 120 })
     .withMessage('Email is too long.')
-    .isEmail()
+    .isEmail({ allow_utf8_local_part: true, require_tld: true })
     .withMessage('Enter a valid email address.'),
   body('mobile')
     .customSanitizer((value) => String(value || '').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, ''))
@@ -37,8 +37,19 @@ const registerRules = [
   })
 ];
 
+/**
+ * Login must accept the address exactly as the student typed it, minus surrounding
+ * whitespace. There is deliberately no .normalizeEmail() here: it rewrites Gmail
+ * dots and some valid local parts, which would reject accounts that registered with
+ * a dotted address. Case is handled by the case-insensitive lookup in auth-service.
+ */
 const loginRules = [
-  body('email').trim().toLowerCase().isEmail().withMessage('Enter a valid email address.'),
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail({ allow_utf8_local_part: true, require_tld: true })
+    .withMessage('Enter a valid email address'),
   body('password').notEmpty().withMessage('Enter your password.')
 ];
 

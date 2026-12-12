@@ -2391,3 +2391,11 @@ code {
     flex: 1 1 100%;
   }
 }
+
+/* --- footer credit ------------------------------------------------------- */
+
+.app-credit {
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+  font-size: 0.78rem;
+}

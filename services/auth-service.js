@@ -7,7 +7,10 @@ const db = require('../db');
 const BCRYPT_COST = 10;
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_COST);
 
-const findByEmail = db.prepare('SELECT * FROM users WHERE email = ?');
+// LOWER() on both sides makes the lookup case-insensitive regardless of how the
+// address was typed or how the row happened to be stored. SQLite compares TEXT
+// case-sensitively by default, so a plain `email = ?` would miss Demo@Exampath.App.
+const findByEmail = db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?)');
 const insertUser = db.prepare(
   'INSERT INTO users (full_name, email, mobile, password_hash) VALUES (?, ?, ?, ?)'
 );
